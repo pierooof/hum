@@ -1,15 +1,15 @@
-name: statusly
+name: hum
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: statusly
-      POSTGRES_PASSWORD: statusly
-      POSTGRES_DB: statusly
+      POSTGRES_USER: hum
+      POSTGRES_PASSWORD: hum
+      POSTGRES_DB: hum
     ports: ["127.0.0.1:5440:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U statusly"]
+      test: ["CMD-SHELL", "pg_isready -U hum"]
       interval: 2s
       retries: 30
 volumes:

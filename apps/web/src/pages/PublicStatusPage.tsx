@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import type { PublicStatusPageDto } from '@statusly/shared'
+import type { PublicStatusPageDto } from '@hum/shared'
 import { Logo, StatusLabel, StatusMark } from '../components/status.tsx'
 import { Empty, LanguageSelect, QueryState } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
@@ -86,7 +86,7 @@ export default function PublicStatusPage() {
   const missing = query.error instanceof ApiFailure && query.error.status === 404
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 sm:px-6">
-      <title>{page?.title ?? 'Statusly'}</title>
+      <title>{page?.title ?? 'Hum'}</title>
       <header className="flex min-h-20 items-center justify-between gap-4">
         {page ? <h1 className="text-lg font-medium">{page.title}</h1> : <span />}
         <LanguageSelect />

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { MonitorDto, StatusPageDto } from '@statusly/shared'
+import type { MonitorDto, StatusPageDto } from '@hum/shared'
 import { Button, buttonClass, ConfirmDelete, Dialog, Empty, Field, fieldErrors, FormError, inputClass, PageHeader, QueryState } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
 import { api, useMonitors, useStatusPages } from '../lib/api.ts'
@@ -120,7 +120,7 @@ export default function StatusPagesPage() {
   )
   return (
     <>
-      <title>{`${t.pages.title} | Statusly`}</title>
+      <title>{`${t.pages.title} | Hum`}</title>
       <PageHeader title={t.pages.title}>{!!query.data?.length && add}</PageHeader>
       <QueryState query={query}>
         {query.data?.length === 0 && <Empty title={t.pages.emptyTitle} text={t.pages.emptyText}>{add}</Empty>}

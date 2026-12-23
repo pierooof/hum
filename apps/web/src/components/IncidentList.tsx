@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { IncidentDto, Page } from '@statusly/shared'
+import type { IncidentDto, Page } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 import { api } from '../lib/api.ts'
 import { StatusMark } from './status.tsx'

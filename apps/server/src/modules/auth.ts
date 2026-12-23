@@ -1,13 +1,13 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import type { Request, RequestHandler, Response } from 'express'
 import { Router } from 'express'
-import { deleteAccountSchema, loginSchema, passwordSchema, profileSchema, registerSchema, type Locale, type UserDto } from '@statusly/shared'
+import { deleteAccountSchema, loginSchema, passwordSchema, profileSchema, registerSchema, type Locale, type UserDto } from '@hum/shared'
 import { config } from '../config.ts'
 import { prisma } from '../db.ts'
 import { Prisma, type User } from '../generated/prisma/client.ts'
 import { ApiError, fieldError } from '../http/errors.ts'
 
-const COOKIE = 'statusly_session'
+const COOKIE = 'hum_session'
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000
 // OWASP scrypt profile that needs 32 MB per hash, which fits a small container.
 const SCRYPT = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-const databaseUrl = process.env.TEST_DATABASE_URL ?? 'postgresql://statusly:statusly@localhost:5440/statusly_test'
+const databaseUrl = process.env.TEST_DATABASE_URL ?? 'postgresql://hum:hum@localhost:5440/hum_test'
 
 export default defineConfig({
   test: {

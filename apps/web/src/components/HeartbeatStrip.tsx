@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { IncidentDto, MonitorSummaryDto } from '@statusly/shared'
+import type { IncidentDto, MonitorSummaryDto } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 import { toSlots } from '../lib/series.ts'
 import { useWidth } from '../lib/use-width.ts'

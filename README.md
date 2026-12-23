@@ -1,8 +1,10 @@
-# Statusly
+# Hum
+
+Named after the sound machines make when they are running well. Live at [hum.pierooof.dev](https://hum.pierooof.dev).
 
 Uptime and response-time monitoring for websites and APIs, with incident history and public status pages. English and Spanish.
 
-![CI](https://github.com/pierooof/statusly/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/pierooof/hum/actions/workflows/ci.yml/badge.svg)
 
 - Checks HTTP and HTTPS addresses every 1 to 60 minutes
 - Opens an incident after two failures in a row and closes it after two successes
@@ -54,4 +56,4 @@ They use separate databases in the same PostgreSQL container and never reach the
 
 ## Production
 
-One Docker image, two commands: `node src/web.ts` and `node src/worker.ts`. Run `npx prisma migrate deploy` before each release. `railway.web.json` and `railway.worker.json` hold the settings of each service, and the environment variables are listed in section 15 of the plan.
+One Docker image, two commands: `node src/web.ts` and `node src/worker.ts`. Run `npx prisma migrate deploy` before each release. The environment variables are listed in section 15 of the plan.

@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { Pause, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import type { CheckDto, MonitorSummaryDto, Page, UptimeDto } from '@statusly/shared'
+import type { CheckDto, MonitorSummaryDto, Page, UptimeDto } from '@hum/shared'
 import { NotFound } from '../app.tsx'
 import { HeartbeatStrip } from '../components/HeartbeatStrip.tsx'
 import { IncidentTimeline, useIncidents } from '../components/IncidentList.tsx'
@@ -125,7 +125,7 @@ export default function MonitorPage() {
     <QueryState query={query}>
       {monitor && (
         <div className="space-y-6">
-          <title>{`${monitor.name} | Statusly`}</title>
+          <title>{`${monitor.name} | Hum`}</title>
           <div>
             <PageHeader title={<span className="break-words">{monitor.name}</span>}>
               <div className="flex flex-wrap gap-2">

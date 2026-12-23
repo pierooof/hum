@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import type { IncidentDto, Page } from '@statusly/shared'
+import type { IncidentDto, Page } from '@hum/shared'
 import { prisma } from '../db.ts'
 import { pageSize } from '../http/request.ts'
 import { currentUser } from './auth.ts'

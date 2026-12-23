@@ -1,4 +1,4 @@
-import type { Locale } from '@statusly/shared'
+import type { Locale } from '@hum/shared'
 
 export type Formatters = ReturnType<typeof formatters>
 

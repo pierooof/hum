@@ -1,4 +1,4 @@
-import type { BeatDto, SeriesPointDto } from '@statusly/shared'
+import type { BeatDto, SeriesPointDto } from '@hum/shared'
 
 /** Turns checks into evenly spaced slots; null marks a check that should exist and does not. */
 export function toSlots(beats: BeatDto[], intervalSeconds: number, size: number, until: number | null): (BeatDto | null)[] {

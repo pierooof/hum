@@ -1,7 +1,7 @@
 import http from 'node:http'
 import https from 'node:https'
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
-import type { CheckError } from '@statusly/shared'
+import type { CheckError } from '@hum/shared'
 import { config } from '../config.ts'
 import { assertUrlAllowed, BlockedTargetError, DnsError, guardedLookup, publicOnly, resolvePublicDns, type Resolve, type TargetPolicy } from './guard.ts'
 

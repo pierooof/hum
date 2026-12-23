@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { statusPageSchema, type PublicStatusPageDto, type StatusPageDto } from '@statusly/shared'
+import { statusPageSchema, type PublicStatusPageDto, type StatusPageDto } from '@hum/shared'
 import { prisma, type Tx } from '../db.ts'
 import { Prisma } from '../generated/prisma/client.ts'
 import { ApiError, fieldError, notFound } from '../http/errors.ts'

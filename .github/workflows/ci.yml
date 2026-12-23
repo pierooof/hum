@@ -15,10 +15,10 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: statusly
-          POSTGRES_PASSWORD: statusly
+          POSTGRES_USER: hum
+          POSTGRES_PASSWORD: hum
         ports: ['5440:5432']
-        options: --health-cmd "pg_isready -U statusly" --health-interval 2s --health-retries 30
+        options: --health-cmd "pg_isready -U hum" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express, { type Express, type RequestHandler } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
-import type { SystemStatusDto } from '@statusly/shared'
+import type { SystemStatusDto } from '@hum/shared'
 import { config } from '../config.ts'
 import { prisma } from '../db.ts'
 import { log } from '../log.ts'
@@ -41,6 +41,8 @@ const limiter = (limit: number, windowMs: number): RequestHandler =>
   rateLimit({
     limit,
     windowMs,
+    // Railway overwrites X-Real-IP with the visitor's address, also behind Cloudflare. Its X-Forwarded-For only names proxies there.
+    keyGenerator: (req) => ipKeyGenerator(req.get('x-real-ip') ?? req.ip ?? ''),
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, _res, next) => next(new ApiError(429, 'RATE_LIMITED')),
@@ -50,7 +52,6 @@ const unlimited: RequestHandler = (_req, _res, next) => next()
 
 export function createApp({ rateLimits = true } = {}): Express {
   const app = express()
-  app.set('trust proxy', 1) // Railway terminates TLS one hop in front.
   app.disable('x-powered-by')
   const https = config.APP_ORIGIN.startsWith('https:')
   app.use(

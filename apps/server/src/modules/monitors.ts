@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { createMonitorSchema, RANGES, updateMonitorSchema, type CheckDto, type MonitorDto, type MonitorSummaryDto, type Page } from '@statusly/shared'
+import { createMonitorSchema, RANGES, updateMonitorSchema, type CheckDto, type MonitorDto, type MonitorSummaryDto, type Page } from '@hum/shared'
 import { assertUrlAllowed, bareHostname, BlockedTargetError } from '../checker/guard.ts'
 import { config } from '../config.ts'
 import { prisma, type Tx } from '../db.ts'

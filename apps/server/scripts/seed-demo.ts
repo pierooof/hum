@@ -1,6 +1,6 @@
 /**
  * Fills a local database with a demo account and 90 days of invented history.
- * Usage: npm run seed. Log in with demo@statusly.test / demo-statusly-local
+ * Usage: npm run seed. Log in with demo@hum.test / demo-hum-local
  */
 import { config } from '../src/config.ts'
 import { prisma } from '../src/db.ts'
@@ -11,7 +11,7 @@ if (!['localhost', '127.0.0.1'].includes(new URL(config.DATABASE_URL).hostname))
   throw new Error('The demo seed only runs against a local database')
 }
 
-const EMAIL = 'demo@statusly.test'
+const EMAIL = 'demo@hum.test'
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -37,7 +37,7 @@ const demos: Demo[] = [
 ]
 
 await prisma.user.deleteMany({ where: { email: EMAIL } })
-const user = await prisma.user.create({ data: { email: EMAIL, name: 'Demo', passwordHash: await hashPassword('demo-statusly-local') } })
+const user = await prisma.user.create({ data: { email: EMAIL, name: 'Demo', passwordHash: await hashPassword('demo-hum-local') } })
 
 const ids: string[] = []
 for (const demo of demos) {

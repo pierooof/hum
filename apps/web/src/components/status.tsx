@@ -1,4 +1,4 @@
-import type { MonitorState } from '@statusly/shared'
+import type { MonitorState } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 
 const inks: Record<MonitorState, string> = { UP: 'text-up', DOWN: 'text-down', PENDING: 'text-muted', PAUSED: 'text-muted' }
@@ -33,7 +33,7 @@ export function Logo() {
         <rect x="6.5" y="1" width="3" height="14" rx="1" />
         <rect x="12" y="5" width="3" height="10" rx="1" />
       </svg>
-      Statusly
+      Hum
     </span>
   )
 }

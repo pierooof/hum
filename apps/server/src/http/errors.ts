@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from 'express'
 import { ZodError } from 'zod'
-import type { ApiErrorBody } from '@statusly/shared'
+import type { ApiErrorBody } from '@hum/shared'
 import { log } from '../log.ts'
 
 export class ApiError extends Error {

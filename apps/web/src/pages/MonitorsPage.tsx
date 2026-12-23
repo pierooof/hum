@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import type { MonitorState, MonitorSummaryDto } from '@statusly/shared'
+import type { MonitorState, MonitorSummaryDto } from '@hum/shared'
 import { HeartbeatStrip } from '../components/HeartbeatStrip.tsx'
 import { MonitorForm } from '../components/MonitorForm.tsx'
 import { StatusLabel, StatusMark } from '../components/status.tsx'
@@ -70,7 +70,7 @@ export function MonitorsPage() {
   )
   return (
     <>
-      <title>{`${t.monitors.title} | Statusly`}</title>
+      <title>{`${t.monitors.title} | Hum`}</title>
       <PageHeader title={t.monitors.title}>{!!query.data?.length && add}</PageHeader>
       <QueryState query={query}>
         {query.data?.length === 0 ? (

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate } from 'react-router'
-import type { UserDto } from '@statusly/shared'
+import type { UserDto } from '@hum/shared'
 import { Logo } from '../components/status.tsx'
 import { Button, Field, fieldErrors, FormError, LanguageSelect } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
@@ -21,7 +21,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <title>{`${title} | Statusly`}</title>
+      <title>{`${title} | Hum`}</title>
       <header className="flex h-16 items-center justify-between px-4 sm:px-6">
         <Logo />
         <LanguageSelect />

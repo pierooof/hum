@@ -1,4 +1,4 @@
-import type { BeatDto, MetricsDto, Range, UptimeDto } from '@statusly/shared'
+import type { BeatDto, MetricsDto, Range, UptimeDto } from '@hum/shared'
 import { prisma } from '../db.ts'
 
 const HOUR_MS = 3_600_000

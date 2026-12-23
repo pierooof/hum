@@ -11,7 +11,7 @@ const schema = z.object({
   MAX_MONITORS_PER_USER: z.coerce.number().int().min(1).default(10),
   MAX_MONITORS_TOTAL: z.coerce.number().int().min(1).default(500),
   RAW_RETENTION_DAYS: z.coerce.number().int().min(2).default(14),
-  CHECKER_USER_AGENT: z.string().default('Statusly/1.0'),
+  CHECKER_USER_AGENT: z.string().default('Hum/1.0'),
 })
 
 const parsed = schema.safeParse(process.env)

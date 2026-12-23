@@ -12,7 +12,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 # Reinstall only what the server needs at runtime; the web app is already compiled.
-RUN rm -rf node_modules apps/*/node_modules && npm ci --omit=dev --workspace=@statusly/server --workspace=@statusly/shared
+RUN rm -rf node_modules apps/*/node_modules && npm ci --omit=dev --workspace=@hum/server --workspace=@hum/shared
 
 # One image, two processes: web (default) and worker. Node 24 runs the TypeScript sources directly.
 FROM base

@@ -1,5 +1,5 @@
 {
-  "name": "statusly",
+  "name": "hum",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -11,15 +11,15 @@
   },
   "scripts": {
     "db:up": "docker compose up -d --wait",
-    "db:migrate": "npm run migrate -w @statusly/server",
-    "dev:web": "npm run dev:web -w @statusly/server",
-    "dev:worker": "npm run dev:worker -w @statusly/server",
-    "dev:ui": "npm run dev -w @statusly/web",
-    "build": "npm run generate -w @statusly/server && npm run build -w @statusly/web",
+    "db:migrate": "npm run migrate -w @hum/server",
+    "dev:web": "npm run dev:web -w @hum/server",
+    "dev:worker": "npm run dev:worker -w @hum/server",
+    "dev:ui": "npm run dev -w @hum/web",
+    "build": "npm run generate -w @hum/server && npm run build -w @hum/web",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm run test -w @statusly/server && npm run test -w @statusly/web",
-    "e2e": "npm run e2e -w @statusly/web",
-    "seed": "npm run seed -w @statusly/server"
+    "test": "npm run test -w @hum/server && npm run test -w @hum/web",
+    "e2e": "npm run e2e -w @hum/web",
+    "seed": "npm run seed -w @hum/server"
   },
   "devDependencies": {
     "typescript": "5.9"

@@ -240,3 +240,15 @@ it('reports whether the worker is alive', async () => {
   await prisma.workerHeartbeat.create({ data: { lastTickAt: new Date() } })
   expect((await api.get('/system/status')).body.workerHealthy).toBe(true)
 })
+
+describe('rate limits', () => {
+  it('counts each visitor apart and ignores a forged X-Forwarded-For', async () => {
+    const limited = await startApp({ rateLimits: true })
+    const login = (ip: string, forged: string) =>
+      client(limited.base).call('POST', '/auth/login', { email: 'a@example.com', password: 'nope' }, { 'x-real-ip': ip, 'x-forwarded-for': forged })
+    const first = await Promise.all(Array.from({ length: 11 }, (_, i) => login('198.51.100.1', `203.0.113.${i}`)))
+    expect(first.filter((res) => res.status === 429)).toHaveLength(1)
+    expect((await login('198.51.100.2', '203.0.113.1')).status).toBe(401)
+    await limited.close()
+  })
+})

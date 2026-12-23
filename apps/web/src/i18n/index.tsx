@@ -1,11 +1,11 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { LOCALES, type Locale } from '@statusly/shared'
+import { LOCALES, type Locale } from '@hum/shared'
 import { formatters, type Formatters } from '../lib/format.ts'
 import { en, type Dictionary } from './en.ts'
 import { es } from './es.ts'
 
 const dictionaries: Record<Locale, Dictionary> = { en, es }
-const STORAGE_KEY = 'statusly.locale'
+const STORAGE_KEY = 'hum.locale'
 
 interface I18n { locale: Locale; setLocale(locale: Locale): void; t: Dictionary; f: Formatters }
 const Context = createContext<I18n | null>(null)

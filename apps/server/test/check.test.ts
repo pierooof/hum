@@ -99,7 +99,7 @@ describe('timeouts and connection errors', () => {
     expect(await check('http://unknown.test/')).toMatchObject({ ok: false, error: 'DNS' })
   })
   it('verifies certificates', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'statusly-'))
+    const dir = mkdtempSync(join(tmpdir(), 'hum-'))
     execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=site.test', '-addext', 'subjectAltName=DNS:site.test', '-keyout', `${dir}/key`, '-out', `${dir}/cert`], { stdio: 'pipe' })
     const cert = readFileSync(`${dir}/cert`, 'utf8')
     const secure = https.createServer({ key: readFileSync(`${dir}/key`), cert }, (_req, res) => res.end()).listen(0, '127.0.0.1')

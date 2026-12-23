@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
-import { RANGES, type MetricsDto, type MonitorDto, type Range } from '@statusly/shared'
+import { RANGES, type MetricsDto, type MonitorDto, type Range } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 import { api } from '../lib/api.ts'
 import { toChart, type ChartPoint } from '../lib/series.ts'

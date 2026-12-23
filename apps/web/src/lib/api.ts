@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from '@tanstack/react-query'
-import type { ApiErrorBody, MonitorSummaryDto, StatusPageDto, UserDto } from '@statusly/shared'
+import type { ApiErrorBody, MonitorSummaryDto, StatusPageDto, UserDto } from '@hum/shared'
 
 export class ApiFailure extends Error {
   readonly status: number

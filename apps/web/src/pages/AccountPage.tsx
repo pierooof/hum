@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent, ReactNode } from 'react'
-import type { UserDto } from '@statusly/shared'
+import type { UserDto } from '@hum/shared'
 import { Button, Field, fieldErrors, FormError, LanguageSelect, PageHeader } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
 import { api, endSession, useMe } from '../lib/api.ts'
@@ -27,7 +27,7 @@ export default function AccountPage() {
 
   return (
     <div className="max-w-xl">
-      <title>{`${t.account.title} | Statusly`}</title>
+      <title>{`${t.account.title} | Hum`}</title>
       <PageHeader title={t.account.title} />
       <div className="space-y-6">
         <Section

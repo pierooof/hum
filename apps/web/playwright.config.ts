@@ -21,7 +21,7 @@ export default defineConfig({
       PORT: '3400',
       APP_ORIGIN: baseURL,
       LOG_LEVEL: 'warn',
-      DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgresql://statusly:statusly@localhost:5440/statusly_e2e_test',
+      DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgresql://hum:hum@localhost:5440/hum_e2e_test',
     },
   },
 })

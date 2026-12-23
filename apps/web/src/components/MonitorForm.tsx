@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { INTERVALS, METHODS, type MonitorDto } from '@statusly/shared'
+import { INTERVALS, METHODS, type MonitorDto } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 import { api } from '../lib/api.ts'
 import { Button, Dialog, Field, fieldErrors, FormError } from './ui.tsx'

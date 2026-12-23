@@ -1,5 +1,5 @@
 {
-  "name": "@statusly/shared",
+  "name": "@hum/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
