@@ -116,6 +116,8 @@ The demo credentials are at the top of [seed-demo.ts](apps/server/scripts/seed-d
 | `PORT` | `3000` | Port for `web` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `ALLOW_REGISTRATION` | `true` | Set to `false` to close sign-ups |
+| `MAX_USERS` | `50` | Accounts allowed in the whole service |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | none | Turn on Cloudflare Turnstile for sign-ups. Set both or neither, and limit the widget to your own domain |
 | `WORKER_CONCURRENCY` | `20` | Checks running at the same time |
 | `MAX_MONITORS_PER_USER` | `10` | Quota per account |
 | `MAX_MONITORS_TOTAL` | `500` | Quota for the whole service |

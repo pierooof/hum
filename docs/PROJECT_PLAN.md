@@ -1,6 +1,6 @@
 # Hum: plan de proyecto
 
-Estado: propuesta pendiente de revisión. Fecha: 23-12-2026. Todavía no hay código.
+Estado: MVP implementado y en producción en <https://hum.pierooof.dev>. Plan redactado el 23-12-2026.
 
 Decisiones ya tomadas: cola sobre PostgreSQL (pg-boss) sin Redis, interfaz en inglés y español, diseño "sala de máquinas" (antes "instrumento nocturno"), alertas después del MVP.
 
@@ -495,6 +495,7 @@ Seguimiento manual, máximo 5. Cada salto repite las validaciones de 11.1 a 11.3
 | Status pages por usuario | 3 |
 | Comprobar ahora | 1 cada 30 s por monitor |
 | Login y registro | 10 intentos por 15 min e IP |
+| Usuarios totales | 50 |
 | API general | 120 peticiones por minuto e IP |
 | Cabeceras de respuesta | 16 KB |
 | Cuerpo de petición a la API | 32 KB |
@@ -517,7 +518,7 @@ El límite por IP es en memoria: vale con una sola instancia de `web`. Con varia
 - **Cabeceras:** `helmet` con CSP restrictiva.
 - **XSS:** React escapa por defecto; no se usa HTML sin escapar, tampoco en status pages.
 - **Status pages:** nunca exponen URL, hostname, email ni mensajes de error.
-- **Registro:** sin verificación de email se puede saber si un correo ya está registrado. Se mitiga con el límite de frecuencia y `ALLOW_REGISTRATION=false`.
+- **Registro:** sin verificación de email se puede saber si un correo ya está registrado. Se mitiga con el límite de frecuencia y `ALLOW_REGISTRATION=false`. Turnstile (opcional) frena los bots y `MAX_USERS` limita las cuentas; si Cloudflare no responde, el registro se rechaza.
 
 ### 11.9 Riesgo residual
 
@@ -598,6 +599,8 @@ flowchart LR
 | `NODE_ENV` | ambos | `development` | |
 | `LOG_LEVEL` | ambos | `info` | |
 | `ALLOW_REGISTRATION` | web | `true` | Cerrar el registro |
+| `MAX_USERS` | web | `50` | Tope de cuentas |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | web | ninguno | Turnstile en el registro; van juntas |
 | `WORKER_CONCURRENCY` | worker | `20` | Comprobaciones simultáneas |
 | `MAX_MONITORS_PER_USER` | web | `10` | Cuota |
 | `MAX_MONITORS_TOTAL` | web | `500` | Cuota global |
@@ -616,7 +619,7 @@ Se validan con Zod al arrancar; si falta una obligatoria, el proceso no inicia. 
 | Falsos positivos por un solo origen | Incidentes incorrectos | Umbral de 2 fallos; multirregión más adelante |
 | Muchos timeouts simultáneos | Retraso en la cola | Concurrencia configurable, deduplicación, medir el retraso |
 | La cola compite con la aplicación | Latencia en la API | Retención corta de jobs; plan de migración a BullMQ |
-| Abuso del registro abierto | Coste y tráfico a terceros | Cuotas, límites, cierre del registro |
+| Abuso del registro abierto | Coste y tráfico a terceros | Cuotas, límites, tope de usuarios, Turnstile, cierre del registro |
 | Versiones recientes (Prisma 8, TypeScript 7) | Incompatibilidades | Fijar Prisma 7 y la última versión de TypeScript compatible con el resto, con lockfile |
 | Diferencia entre Node local (22.22) y despliegue (24) | Fallos solo en producción | CI y Docker en Node 24; probar en la imagen antes de desplegar |
 | Sin recuperación de contraseña | Cuentas inaccesibles | Documentado; llega con el proveedor de correo |

@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0d4a3c"/><path d="M4 16C8 5 12 5 16 16S24 27 28 16M4 16C8 27 12 27 16 16S24 5 28 16" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -7 28 28" fill="none" stroke-width="2"><!-- Same paths as Logo in src/components/status.tsx --><style>svg{stroke:#14201d}@media(prefers-color-scheme:dark){svg{stroke:#e8edeb}}</style><path d="M1 7C5.4-1 9.6-1 14 7S22.6 15 27 7"/><path d="M1 7C5.4 15 9.6 15 14 7S22.6-1 27 7"/></svg>

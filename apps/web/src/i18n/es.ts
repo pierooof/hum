@@ -183,6 +183,8 @@ export const es: Dictionary = {
     EMAIL_TAKEN: 'Ya existe una cuenta con este email',
     INVALID_CREDENTIALS: 'Email o contraseña incorrectos',
     REGISTRATION_CLOSED: 'El registro está cerrado',
+    REGISTRATION_FULL: 'Ahora mismo no quedan plazas para cuentas nuevas',
+    CHALLENGE_FAILED: 'La comprobación de seguridad no ha terminado. Espera a que acabe e inténtalo de nuevo.',
     INVALID_URL: 'Escribe una dirección válida',
     URL_NOT_ALLOWED: 'Solo direcciones HTTP o HTTPS públicas en los puertos 80, 443, 8080 y 8443',
     HOST_LIMIT_REACHED: 'Ya tienes 3 monitores para este host',

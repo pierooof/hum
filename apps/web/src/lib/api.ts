@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from '@tanstack/react-query'
-import type { ApiErrorBody, MonitorSummaryDto, StatusPageDto, UserDto } from '@hum/shared'
+import type { ApiErrorBody, MonitorSummaryDto, RegistrationDto, StatusPageDto, UserDto } from '@hum/shared'
 
 export class ApiFailure extends Error {
   readonly status: number
@@ -54,6 +54,8 @@ export const useMe = () =>
         throw error
       }),
   })
+export const useRegistration = (enabled: boolean) =>
+  useQuery({ queryKey: ['registration'], queryFn: () => api<RegistrationDto>('GET', '/auth/registration'), staleTime: Infinity, enabled })
 export const useMonitors = () => useQuery({ queryKey: ['monitors'], queryFn: () => api<MonitorSummaryDto[]>('GET', '/monitors'), ...POLL })
 export const useMonitor = (id: string) =>
   useQuery({ queryKey: ['monitors', id], queryFn: () => api<MonitorSummaryDto>('GET', `/monitors/${id}`), ...POLL })

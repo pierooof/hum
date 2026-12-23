@@ -24,6 +24,8 @@ export const registerSchema = z.object({
   password: newPassword,
   name: label(80),
   locale: z.enum(LOCALES).default('en'),
+  // Name of the field that the Turnstile widget adds to the form.
+  'cf-turnstile-response': z.string().max(2048, 'TOO_LONG').default(''),
 })
 export const loginSchema = z.object({ email, password: z.string().min(1, 'REQUIRED').max(128, 'TOO_LONG') })
 export const profileSchema = z.object({ name: label(80), locale: z.enum(LOCALES) }).partial()
@@ -69,6 +71,7 @@ export type StatusPageInput = z.input<typeof statusPageSchema>
 export interface ApiErrorBody {
   error: { code: string; message: string; requestId?: string; fields?: Record<string, string> }
 }
+export interface RegistrationDto { turnstileSiteKey: string | null }
 export interface UserDto { id: string; email: string; name: string; locale: Locale }
 export interface UptimeDto {
   /** Percentage truncated to two decimals, or null without data. */

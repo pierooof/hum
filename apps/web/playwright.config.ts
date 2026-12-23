@@ -21,6 +21,7 @@ export default defineConfig({
       PORT: '3400',
       APP_ORIGIN: baseURL,
       LOG_LEVEL: 'warn',
+      MAX_USERS: '1000000', // Accounts from earlier runs stay in the database.
       DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgresql://hum:hum@localhost:5440/hum_e2e_test',
     },
   },

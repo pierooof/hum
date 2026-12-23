@@ -4,9 +4,10 @@ import type { UserDto } from '@hum/shared'
 import { Logo } from '../components/status.tsx'
 import { Plate, Strings, type HumString } from '../components/Strings.tsx'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
+import { Turnstile } from '../components/Turnstile.tsx'
 import { Button, Field, fieldErrors, FormError, LanguageSelect } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
-import { api, useMe } from '../lib/api.ts'
+import { api, useMe, useRegistration } from '../lib/api.ts'
 
 /** Five sites at different speeds and one that stopped answering, as the legend explains. */
 const SAMPLE: HumString[] = [70, 420, null, 140, 900, 230].map((latencyMs) => ({ state: latencyMs === null ? 'DOWN' : 'UP', latencyMs }))
@@ -16,6 +17,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const client = useQueryClient()
   const me = useMe()
   const registering = mode === 'register'
+  const siteKey = useRegistration(registering).data?.turnstileSiteKey
   const submit = useMutation({
     mutationFn: (data: FormData) => api<UserDto>('POST', `/auth/${mode}`, { ...Object.fromEntries(data), ...(registering && { locale }) }),
     onSuccess: (user) => client.setQueryData(['me'], user),
@@ -56,6 +58,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             <Field label={t.auth.password} error={errors.password} {...(registering && { hint: t.auth.passwordHint })}>
               {(props) => <input {...props} name="password" type="password" autoComplete={registering ? 'new-password' : 'current-password'} />}
             </Field>
+            {/* Each token works once, so every attempt gets a new widget. */}
+            {registering && siteKey && <Turnstile key={submit.submittedAt} siteKey={siteKey} />}
             <FormError error={submit.error} fields={['name', 'email', 'password']} />
             <Button type="submit" variant="primary" className="w-full" disabled={submit.isPending}>
               {registering ? t.auth.register : t.auth.login}
