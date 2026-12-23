@@ -185,6 +185,7 @@ export const es: Dictionary = {
     SERVICE_FULL: 'Statusly no admite más monitores por ahora',
     MONITOR_PAUSED: 'Reanuda antes el monitor',
     CHECK_COOLDOWN: 'Espera 30 segundos entre comprobaciones manuales',
+    CHECK_IN_PROGRESS: 'Ya hay una comprobación en camino. El resultado aparecerá en breve',
     INVALID_SLUG: 'De 3 a 48 minúsculas, números o guiones',
     SLUG_TAKEN: 'Esta dirección ya está en uso',
     PAGE_LIMIT_REACHED: 'Puedes tener hasta 3 páginas de estado',

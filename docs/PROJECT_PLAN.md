@@ -322,7 +322,7 @@ Prefijo `/api/v1`. JSON. Sesión por cookie. Validación con los esquemas Zod de
 | `DELETE /me` | Elimina la cuenta y sus datos (pide contraseña) |
 | `GET /monitors` · `POST /monitors` | Listar y crear |
 | `GET /monitors/:id` · `PATCH /monitors/:id` · `DELETE /monitors/:id` | Detalle, edición (incluye pausar) y borrado |
-| `POST /monitors/:id/checks` | Comprobar ahora. `202`; una cada 30 s por monitor |
+| `POST /monitors/:id/checks` | Comprobar ahora. `202`, o `409` si ya hay una en cola o en curso; una cada 30 s por monitor |
 | `GET /monitors/:id/checks?cursor=&limit=` | Historial paginado |
 | `GET /monitors/:id/metrics?range=24h\|7d\|30d` | Uptime, latencia, serie temporal |
 | `GET /incidents?monitorId=&status=&cursor=` | Incidentes del usuario |

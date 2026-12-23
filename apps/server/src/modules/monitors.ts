@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { createMonitorSchema, RANGES, updateMonitorSchema, type CheckDto, type MonitorDto, type MonitorSummaryDto, type Page } from '@statusly/shared'
-import { assertUrlAllowed, BlockedTargetError } from '../checker/guard.ts'
+import { assertUrlAllowed, bareHostname, BlockedTargetError } from '../checker/guard.ts'
 import { config } from '../config.ts'
 import { prisma, type Tx } from '../db.ts'
 import type { Monitor, Prisma } from '../generated/prisma/client.ts'
@@ -53,7 +53,7 @@ function parseTarget(value: string): { url: string; hostname: string } {
     throw error
   }
   url.hash = ''
-  return { url: url.href, hostname: url.hostname }
+  return { url: url.href, hostname: bareHostname(url) }
 }
 
 /** Serialises quota checks so parallel requests cannot exceed them. */
@@ -171,7 +171,8 @@ export function monitorRoutes(): Router {
       where: { monitorId: monitor.id, trigger: 'MANUAL', checkedAt: { gt: new Date(now.getTime() - MANUAL_COOLDOWN_MS) } },
     })
     if (recent > 0) throw new ApiError(429, 'CHECK_COOLDOWN')
-    await enqueueChecks([{ monitorId: monitor.id, scheduledAt: now.toISOString(), trigger: 'MANUAL' }])
+    const queued = await enqueueChecks([{ monitorId: monitor.id, scheduledAt: now.toISOString(), trigger: 'MANUAL' }])
+    if (queued === 0) throw new ApiError(409, 'CHECK_IN_PROGRESS')
     res.status(202).json({ status: 'queued' })
   })
 

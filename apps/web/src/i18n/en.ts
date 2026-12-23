@@ -183,6 +183,7 @@ export const en = {
     SERVICE_FULL: 'Statusly cannot take more monitors right now',
     MONITOR_PAUSED: 'Resume the monitor first',
     CHECK_COOLDOWN: 'Wait 30 seconds between manual checks',
+    CHECK_IN_PROGRESS: 'A check is already on its way. The result will show up shortly',
     INVALID_SLUG: '3 to 48 lowercase letters, numbers or hyphens',
     SLUG_TAKEN: 'This address is already in use',
     PAGE_LIMIT_REACHED: 'You can have up to 3 status pages',

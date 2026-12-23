@@ -120,6 +120,8 @@ describe('monitors', () => {
     const api = await signedIn('a@example.com')
     const sameHost = await Promise.all(Array.from({ length: 6 }, () => api.post('/monitors', site)))
     expect(sameHost.filter((r) => r.status === 201)).toHaveLength(3)
+    const dotted = await api.post('/monitors', { name: 'x', url: 'https://example.com.' })
+    expect(dotted.body.error.fields).toEqual({ url: 'HOST_LIMIT_REACHED' })
     const many = await Promise.all(Array.from({ length: 12 }, (_, i) => api.post('/monitors', { name: 'x', url: `https://s${i}.example.com` })))
     expect(many.filter((r) => r.status === 201)).toHaveLength(7)
     expect(many.find((r) => r.status !== 201)!.body.error.code).toBe('MONITOR_LIMIT_REACHED')
@@ -150,6 +152,7 @@ describe('monitors', () => {
     const api = await signedIn('a@example.com')
     const { id } = (await api.post('/monitors', site)).body
     expect((await api.post(`/monitors/${id}/checks`)).status).toBe(202)
+    expect((await api.post(`/monitors/${id}/checks`)).body.error.code).toBe('CHECK_IN_PROGRESS')
     await prisma.checkResult.create({ data: { monitorId: id, scheduledAt: new Date(), checkedAt: new Date(), trigger: 'MANUAL', ok: true } })
     expect((await api.post(`/monitors/${id}/checks`)).body.error.code).toBe('CHECK_COOLDOWN')
     await api.call('PATCH', `/monitors/${id}`, { enabled: false })

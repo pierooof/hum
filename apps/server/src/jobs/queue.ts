@@ -46,14 +46,15 @@ export async function stopQueue(): Promise<void> {
   boss = undefined
 }
 
-/** Pass the transaction to enqueue atomically with other writes. Duplicates are ignored. */
-export async function enqueueChecks(jobs: CheckJob[], tx: Tx = prisma): Promise<void> {
-  if (jobs.length === 0) return
-  await started().insert(
+/** Pass the transaction to enqueue atomically with other writes. Duplicates are ignored. Returns how many were queued. */
+export async function enqueueChecks(jobs: CheckJob[], tx: Tx = prisma): Promise<number> {
+  if (jobs.length === 0) return 0
+  const ids = await started().insert(
     CHECK,
     jobs.map((job) => ({ data: job, singletonKey: job.monitorId })),
-    { db: fromPrisma(tx) },
+    { db: fromPrisma(tx), returnId: true },
   )
+  return ids?.length ?? 0
 }
 
 export async function consume(handlers: { check(job: CheckJob): Promise<void>; cleanup(): Promise<void> }): Promise<void> {

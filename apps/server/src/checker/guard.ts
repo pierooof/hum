@@ -32,7 +32,8 @@ export const publicOnly: TargetPolicy = {
   allowAddress: isPublicAddress,
 }
 
-const bareHostname = (url: URL) => url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '')
+/** Without IPv6 brackets or the root dot, so equivalent spellings compare equal. */
+export const bareHostname = (url: URL) => url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '')
 
 /** Everything that can be decided without DNS. Runs on save and again on every hop. */
 export function assertUrlAllowed(url: URL, policy: TargetPolicy = publicOnly): void {
