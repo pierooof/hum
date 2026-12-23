@@ -142,6 +142,25 @@ test('language choice is saved with the account', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 })
 
+test('theme follows the system until it is chosen, and the choice is kept @phone', async ({ page }) => {
+  const html = page.locator('html')
+  const toggle = page.getByRole('button', { name: 'Dark mode' })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/login')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expectAccessible(page)
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  // A second press while the circle is still growing takes the theme back.
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await page.keyboard.press('Enter')
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+})
+
 test('every page is accessible and fits the screen @phone', async ({ page, isMobile }) => {
   await page.goto('/login')
   await expectAccessible(page)

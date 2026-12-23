@@ -16,6 +16,7 @@ export const es: Dictionary = {
     language: 'Idioma',
     skip: 'Saltar al contenido',
     menu: 'Menú',
+    darkMode: 'Modo oscuro',
     failed: 'No se ha podido cargar',
     notFound: 'Esta página no existe',
     backHome: 'Ir a los monitores',
@@ -49,6 +50,10 @@ export const es: Dictionary = {
     strip: (ok, total) => `Últimas ${total} comprobaciones, ${ok} correctas`,
     stripEmpty: 'Sin comprobaciones todavía',
     noCheck: 'Sin comprobación',
+    legend: 'Cada cuerda es un sitio. Las lentas zumban más grave y una cortada ha dejado de responder.',
+    paused: 'Todo está en pausa',
+    down: (n) => (n === 1 ? '1 sitio caído' : `${n} sitios caídos`),
+    allUp: 'Todo zumba como debe',
   },
   form: {
     addTitle: 'Añadir monitor',

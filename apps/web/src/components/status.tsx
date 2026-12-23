@@ -27,11 +27,10 @@ export function StatusLabel({ state }: { state: MonitorState }) {
 
 export function Logo() {
   return (
-    <span className="inline-flex items-center gap-2 text-[17px] font-medium">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-        <rect x="1" y="7" width="3" height="8" rx="1" />
-        <rect x="6.5" y="1" width="3" height="14" rx="1" />
-        <rect x="12" y="5" width="3" height="10" rx="1" />
+    <span className="inline-flex items-center display gap-2.5 text-xl">
+      <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <path d="M1 7C5.4-1 9.6-1 14 7S22.6 15 27 7" />
+        <path d="M1 7C5.4 15 9.6 15 14 7S22.6-1 27 7" />
       </svg>
       Hum
     </span>

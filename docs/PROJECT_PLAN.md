@@ -2,7 +2,7 @@
 
 Estado: propuesta pendiente de revisión. Fecha: 23-12-2026. Todavía no hay código.
 
-Decisiones ya tomadas: cola sobre PostgreSQL (pg-boss) sin Redis, interfaz en inglés y español, diseño "instrumento nocturno", alertas después del MVP.
+Decisiones ya tomadas: cola sobre PostgreSQL (pg-boss) sin Redis, interfaz en inglés y español, diseño "sala de máquinas" (antes "instrumento nocturno"), alertas después del MVP.
 
 ## Índice
 
@@ -710,50 +710,54 @@ Las pruebas unitarias y de integración se escriben **en cada fase**; la fase 11
 
 - **Producto:** dice a un desarrollador si sus sitios responden y desde cuándo.
 - **Carácter:** exacto, sereno, atento.
-- **Mundo:** instrumentos de guardia nocturna y registradores de papel continuo.
-- **Momentos:** la tira de latidos y la gráfica de latencia.
-- **Firma:** la tira de latidos: una marca por comprobación, altura según latencia, hueco cuando no hay datos y, debajo, un corchete que abarca cada incidente con su duración.
+- **Mundo:** la sala de máquinas. Hum es el zumbido de una máquina que funciona.
+- **Idea:** cada sitio es una cuerda. Vibra mientras responde y se corta cuando cae.
+- **Firma:** la placa esmaltada con sus cuerdas. Verde si todo funciona, roja si algo ha caído, gris si no hay datos o está en pausa.
+- **Lectura de una cuerda:** más ondas significa respuesta más rápida. Recta: esperando. Punteada: en pausa. Cortada: caída. En la página pública todas tienen las mismas ondas, porque la latencia no se publica.
 
 ### Sistema
 
 | Elemento | Decisión |
 |---|---|
-| Fondo / superficie / línea | `#101113` / `#17181B` / blanco al 8 % |
-| Texto principal / secundario / atenuado | `#ECEDEE` / `#B4B7BD` / `#8B8F96` |
-| Estado | correcto `#4CC38A`, caído `#F0616D`, atención `#E5B454` |
-| Acción principal | Botón claro con texto oscuro; el color queda reservado al estado |
-| Tipografía | IBM Plex Sans y IBM Plex Mono para cifras (`tabular-nums`) |
-| Espaciado y radios | Rejilla de 4 px; 8 px en controles, 12 px en paneles |
-| Iconos | `lucide-react`, un tamaño y un grosor |
-| Movimiento | 150 ms, sin bucles; respeta `prefers-reduced-motion` |
+| Fondo / superficie / línea | `#E4E8E6` / `#FAFBFB` / tinta al 13 % |
+| Texto principal / secundario / atenuado | `#14201D` / `#43504C` / `#586561` |
+| Estado | correcto `#14795A`, caído `#BD2C1C`, atención `#995A00`, siempre con forma propia |
+| Tema oscuro | Fondo `#0F1513`, superficie `#19211E`, tinta `#E8EDEB`. Sigue al sistema hasta que se elige; el cambio se extiende en círculo desde el botón |
+| Placa | verde `#0D4A3C`, roja `#98230F`, gris `#3A4541`; `.plate` redefine los tokens, así que lo que va dentro se adapta solo |
+| Acción principal | Verde esmalte con texto blanco; dentro de una placa, al revés |
+| Tipografía | Archivo variable; ensanchada al 118 % en titulares, cifras con `tabular-nums` |
+| Espaciado y radios | Rejilla de 4 px; 4 px en controles, 8 px en placas y paneles |
+| Movimiento | Las cuerdas suenan al llegar datos y paran en menos de 5 s; el resto, 150 ms. Quietas con `prefers-reduced-motion` |
 
-El contraste de cada par se medirá antes de darlo por bueno.
+Los pares de texto cumplen AA (4,5:1) y los bordes de los campos, 3:1 sobre su superficie.
 
-No habrá degradados, brillos, pantalla de carga ni WebGL: es una herramienta de trabajo.
+No hay degradados, brillos, pantalla de carga ni WebGL: es una herramienta de trabajo.
 
 ### Pantallas
 
 ```text
 Dashboard
-┌──────────┬──────────────────────────────────────────────┐
-│ Hum      │ Monitors                      [Add monitor]  │
-│ Monitors │ 4 up · 1 down · 1 paused                     │
-│ Incidents│ ┌──────────────────────────────────────────┐ │
-│ Pages    │ │ ▼ Down  API       503   99.12%   12 min  │ │
-│ Account  │ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▯▯                        │ │
-│          │ ├──────────────────────────────────────────┤ │
-│          │ │ ● Up    Website   182 ms 100.00%         │ │
-│          │ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮                        │ │
-│          │ └──────────────────────────────────────────┘ │
-└──────────┴──────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│ Hum  [Monitors] Incidents  Status pages     Name  Log out│
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ Monitors                               [Add monitor] │ │
+│ │ 1 site is down                                       │ │
+│ │ ───────────────────────╮  ╭───────────────────────── │ │
+│ │ ∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿ │ │
+│ └──────────────────────────────────────────────────────┘ │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ API      ▼ Down   ▮▮▮▮▮▮▮▮▮▮▯▯     503       99.12%  │ │
+│ │ Website  ● Up     ▮▮▮▮▮▮▮▮▮▮▮▮     182 ms    100%    │ │
+│ └──────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────┘
 ```
 
 | Pantalla | Contenido |
 |---|---|
-| Dashboard | Resumen de estados, tarjetas de estado ordenadas con las caídas primero |
+| Dashboard | Placa con el estado global y una cuerda por sitio, lista de monitores ordenada con las caídas primero |
 | Detalle de monitor | Estado y duración, uptime (hoy, 7 y 30 días) con cobertura, gráfica de latencia, tira de latidos, incidentes, historial |
 | Incidentes | Timeline agrupado por día, abiertos arriba |
 | Status Pages | Editor y vista previa |
 | Status Page pública | Veredicto global en una frase, monitores con barras diarias (90 días) e incidentes recientes |
 
-En móvil la navegación se pliega, las tarjetas pasan a una columna y la tira muestra menos marcas en vez de encogerlas.
+En móvil la navegación se pliega, las filas se apilan y la tira muestra menos marcas en vez de encogerlas.

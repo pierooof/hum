@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import type { PublicStatusPageDto } from '@hum/shared'
-import { Logo, StatusLabel, StatusMark } from '../components/status.tsx'
+import { Logo, StatusLabel } from '../components/status.tsx'
+import { overallState, Plate, Strings } from '../components/Strings.tsx'
+import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Empty, LanguageSelect, QueryState } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
 import { api, ApiFailure } from '../lib/api.ts'
@@ -61,16 +63,21 @@ function DayBars({ service }: { service: Service }) {
   )
 }
 
-function Verdict({ page }: { page: PublicStatusPageDto }) {
-  const { t } = useI18n()
-  const live = page.monitors.filter((monitor) => monitor.state !== 'PAUSED')
-  const down = live.filter((monitor) => monitor.state === 'DOWN').length
-  const up = live.length > 0 && live.every((monitor) => monitor.state === 'UP')
+function Verdict({ page, pluck }: { page: PublicStatusPageDto; pluck: number }) {
+  const { t, f } = useI18n()
+  const states = page.monitors.map((monitor) => monitor.state)
+  const state = overallState(states)
+  const down = states.filter((each) => each === 'DOWN').length
+  const text = { UP: t.publicPage.allUp, DOWN: t.publicPage.someDown(down), PENDING: t.publicPage.waiting, PAUSED: t.state.PAUSED }
   return (
-    <p className="mt-10 flex items-center gap-4 text-[28px] leading-9 font-medium tracking-[-0.01em] sm:text-4xl sm:leading-11">
-      <StatusMark state={down ? 'DOWN' : up ? 'UP' : 'PENDING'} size={24} />
-      {down ? t.publicPage.someDown(down) : up ? t.publicPage.allUp : t.publicPage.waiting}
-    </p>
+    <Plate state={state}>
+      <div className="px-5 pt-6 sm:px-8 sm:pt-8">
+        <p className="display text-[40px] leading-[1.05] sm:text-6xl">{text[state]}</p>
+        {page.description && <p className="mt-4 max-w-xl text-soft">{page.description}</p>}
+      </div>
+      <div className="py-8"><Strings strings={states.map((each) => ({ state: each, latencyMs: null }))} pluck={pluck} className={states.length > 3 ? 'h-6' : 'h-12'} /></div>
+      <p className="px-5 pb-6 text-sm text-soft sm:px-8">{t.publicPage.updated(f.shortDateTime(page.updatedAt))}</p>
+    </Plate>
   )
 }
 
@@ -85,30 +92,29 @@ export default function PublicStatusPage() {
   const page = query.data
   const missing = query.error instanceof ApiFailure && query.error.status === 404
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4 sm:px-6">
       <title>{page?.title ?? 'Hum'}</title>
       <header className="flex min-h-20 items-center justify-between gap-4">
-        <h1 className="text-lg font-medium">{page?.title ?? 'Hum'}</h1>
-        <LanguageSelect />
+        <h1 className="display text-xl">{page?.title ?? 'Hum'}</h1>
+        <div className="flex shrink-0 items-center gap-2"><LanguageSelect /><ThemeToggle /></div>
       </header>
       <main className="flex-1 pb-16">
         {missing ? (
-          <Empty title={t.publicPage.missing} />
+          <Empty title={t.publicPage.missing} broken />
         ) : (
           <QueryState query={query}>
             {page && (
               <>
-                {page.monitors.length > 0 && <Verdict page={page} />}
-                <p className="mt-4 text-sm text-muted">{t.publicPage.updated(f.shortDateTime(page.updatedAt))}</p>
-                {page.description && <p className="mt-4 max-w-xl text-soft">{page.description}</p>}
                 {page.monitors.length === 0 ? (
-                  <div className="mt-8"><Empty title={t.publicPage.empty} /></div>
+                  <Empty title={t.publicPage.empty} text={page.description} />
                 ) : (
-                  <ul className="panel mt-10 divide-y divide-line">
+                  <>
+                  <Verdict page={page} pluck={query.dataUpdatedAt} />
+                  <ul className="panel mt-4 divide-y divide-line">
                     {page.monitors.map((service, index) => (
-                      <li key={index} className="p-5">
+                      <li key={index} className="p-5 sm:p-6">
                         <div className="mb-4 flex items-baseline justify-between gap-4">
-                          <h2 className="min-w-0 truncate font-medium">{service.name}</h2>
+                          <h2 className="min-w-0 truncate text-lg font-semibold">{service.name}</h2>
                           <div className="flex shrink-0 items-baseline gap-4">
                             <span className="figures text-sm text-soft">{f.uptime(service.uptime90d)}</span>
                             <StatusLabel state={service.state} />
@@ -118,10 +124,11 @@ export default function PublicStatusPage() {
                       </li>
                     ))}
                   </ul>
+                  </>
                 )}
-                <h2 className="mt-12 mb-4 text-lg font-medium">{t.publicPage.history}</h2>
+                <h2 className="display mt-12 mb-4 text-2xl">{t.publicPage.history}</h2>
                 {page.incidents.length === 0 && <p className="text-soft">{t.publicPage.noIncidents}</p>}
-                <ol className="divide-y divide-line">
+                <ol className="divide-y divide-line border-y border-line empty:hidden">
                   {page.incidents.map((incident, index) => (
                     <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                       <p>

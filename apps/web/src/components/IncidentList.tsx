@@ -20,6 +20,7 @@ export function useIncidents(monitorId?: string) {
 
 export function IncidentTimeline({ query, empty, showMonitor = false }: { query: ReturnType<typeof useIncidents>; empty: ReactNode; showMonitor?: boolean }) {
   const { t, f } = useI18n()
+  const Heading = showMonitor ? 'h2' : 'h3' // On a monitor's page the timeline sits under its own title.
   const incidents = query.data?.pages.flatMap((page) => page.items) ?? []
   const open = incidents.filter((incident) => !incident.resolvedAt)
   const days = Map.groupBy(incidents.filter((incident) => incident.resolvedAt), (incident) => f.longDay(incident.startedAt))
@@ -28,14 +29,14 @@ export function IncidentTimeline({ query, empty, showMonitor = false }: { query:
   return (
     <QueryState query={query}>
       {incidents.length === 0 && empty}
-      <div className="space-y-8">
+      <div className="space-y-10">
         {groups.map(([heading, items]) => (
           <section key={heading}>
-            <h3 className="mb-3 text-sm text-muted first-letter:uppercase">{heading}</h3>
-            <ol className="ml-1.5 border-l border-edge">
+            <Heading className="mb-2 font-semibold first-letter:uppercase">{heading}</Heading>
+            <ol className="divide-y divide-line border-y border-line">
               {items.map((incident) => (
-                <li key={incident.id} className="relative pb-5 pl-6 last:pb-0">
-                  <span className="absolute top-1.25 -left-1.5 rounded-full bg-ground">
+                <li key={incident.id} className="relative py-4 pl-7">
+                  <span className="absolute top-5.5 left-0">
                     <StatusMark state={incident.resolvedAt ? 'UP' : 'DOWN'} />
                   </span>
                   <p className="font-medium">
