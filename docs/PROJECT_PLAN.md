@@ -213,7 +213,7 @@ statusly/
 ├── apps/
 │   ├── web/                    # React + Vite + Tailwind
 │   │   ├── src/
-│   │   │   ├── features/       # auth, monitors, incidents, status-pages, account
+│   │   │   ├── pages/          # una por ruta
 │   │   │   ├── components/     # UI compartida (HeartbeatStrip, gráficas...)
 │   │   │   ├── i18n/           # en.ts, es.ts
 │   │   │   ├── lib/            # cliente API, formateadores
@@ -245,7 +245,7 @@ statusly/
 Todos los `timestamp` son `timestamptz` en UTC. Los identificadores son UUID, salvo `check_result` (bigint).
 
 ### user
-`id`, `email` (único, en minúsculas), `password_hash`, `name`, `locale` (`en` | `es`), `created_at`, `updated_at`
+`id`, `email` (único, en minúsculas), `password_hash`, `name`, `locale` (`en` | `es`), `created_at`
 
 ### session
 `id`, `user_id`, `token_hash` (único), `expires_at`, `created_at`
@@ -259,11 +259,11 @@ Todos los `timestamp` son `timestamptz` en UTC. Los identificadores son UUID, sa
 | `method` | `GET` (por defecto) o `HEAD` |
 | `interval_seconds`, `timeout_ms` | El timeout es siempre menor que el intervalo |
 | `enabled` | Falso significa pausado |
-| `state` | `PENDING`, `UP`, `DOWN` |
-| `consecutive_failures`, `consecutive_successes` | Para incidentes |
-| `next_check_at`, `last_checked_at`, `last_latency_ms`, `last_status_code` | Programación y lectura rápida del dashboard |
+| `state`, `state_since` | `PENDING`, `UP`, `DOWN`, y desde cuándo |
+| `consecutive_failures`, `consecutive_successes`, `streak_started_at` | Para incidentes: el inicio es el primer fallo de la racha |
+| `next_check_at`, `last_checked_at`, `last_latency_ms`, `last_status_code`, `last_error` | Programación y lectura rápida del dashboard |
 | `config_version` | Sube al cambiar URL o método; descarta resultados obsoletos |
-| `created_at`, `updated_at` | |
+| `created_at` | |
 
 Índice: `(next_check_at) WHERE enabled`, `(user_id)`, `(hostname)`.
 
@@ -327,7 +327,7 @@ Prefijo `/api/v1`. JSON. Sesión por cookie. Validación con los esquemas Zod de
 | `GET /monitors/:id/metrics?range=24h\|7d\|30d` | Uptime, latencia, serie temporal |
 | `GET /incidents?monitorId=&status=&cursor=` | Incidentes del usuario |
 | `GET /status-pages` · `POST /status-pages` | Listar y crear |
-| `GET /status-pages/:id` · `PATCH` · `DELETE` | Gestión, incluidos monitores y orden |
+| `GET /status-pages/:id` · `PUT` · `DELETE` | Gestión; `PUT` reemplaza la página entera, con sus monitores y su orden |
 | `GET /public/status-pages/:slug` | Sin sesión; caché de 30 s |
 | `GET /system/status` | Último latido del worker (con sesión) |
 | `GET /health/live` · `GET /health/ready` | Sondas, sin prefijo |
@@ -563,7 +563,7 @@ Logs en JSON a stdout con `requestId` o `jobId`, sin contraseñas, tokens, cooki
 - El checker recibe la política de direcciones y el resolutor DNS como parámetros, para simular rebinding sin depender de Internet.
 - **Ninguna prueba sale a Internet.**
 - La fase 6 no se conecta al scheduler hasta que las pruebas SSRF pasen.
-- CI en GitHub Actions: tipos, lint, Vitest con PostgreSQL y Playwright.
+- CI en GitHub Actions: tipos, Vitest con PostgreSQL y Playwright.
 
 ## 14. Despliegue
 
@@ -571,12 +571,13 @@ Logs en JSON a stdout con `requestId` o `jobId`, sin contraseñas, tokens, cooki
 flowchart LR
   G[GitHub main] --> B[Build de la imagen Docker]
   B --> M[Pre-deploy: prisma migrate deploy]
-  M --> W["Servicio web: node web.js"]
-  B --> K["Servicio worker: node worker.js"]
+  M --> W["Servicio web: node src/web.ts"]
+  B --> K["Servicio worker: node src/worker.ts"]
   W --> P[("PostgreSQL de Railway")]
   K --> P
 ```
 
+- Node 24 ejecuta el TypeScript del servidor directamente, sin paso de compilación. En local, `tsx`.
 - Una imagen, dos servicios con distinto comando de arranque, una réplica cada uno.
 - Las migraciones solo se ejecutan en el *pre-deploy* de `web`. Como el worker puede arrancar antes o después, cada migración debe ser compatible con la versión anterior.
 - *Healthcheck* de `web` en `/health/ready`; el worker usa política de reinicio y el latido en base de datos.
