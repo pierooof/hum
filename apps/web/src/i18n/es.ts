@@ -39,7 +39,7 @@ export const es: Dictionary = {
   monitors: {
     title: 'Monitores',
     add: 'Añadir monitor',
-    count: { UP: 'activos', DOWN: 'caídos', PENDING: 'en espera', PAUSED: 'en pausa' },
+    count: { UP: (n) => (n === 1 ? 'activo' : 'activos'), DOWN: (n) => (n === 1 ? 'caído' : 'caídos'), PENDING: () => 'en espera', PAUSED: () => 'en pausa' },
     emptyTitle: 'Aún no hay nada que vigilar',
     emptyText: 'Añade la dirección de un sitio o servicio. El primer resultado llega en unos segundos.',
     workerDown: 'Ahora mismo no se están haciendo comprobaciones. Lo que ves puede estar desactualizado.',

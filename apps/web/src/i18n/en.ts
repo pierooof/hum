@@ -37,7 +37,7 @@ export const en = {
   monitors: {
     title: 'Monitors',
     add: 'Add monitor',
-    count: { UP: 'up', DOWN: 'down', PENDING: 'waiting', PAUSED: 'paused' },
+    count: { UP: (_n: number) => 'up', DOWN: (_n: number) => 'down', PENDING: (_n: number) => 'waiting', PAUSED: (_n: number) => 'paused' },
     emptyTitle: 'Nothing to watch yet',
     emptyText: 'Add the address of a site or service. The first result arrives in a few seconds.',
     workerDown: 'Checks are not running right now. What you see may be out of date.',

@@ -81,7 +81,7 @@ export function MonitorsPage() {
               {ORDER.filter((state) => groups.has(state)).map((state) => (
                 <li key={state} className="flex items-center gap-2">
                   <StatusMark state={state} />
-                  <span><span className="figures text-ink">{groups.get(state)!.length}</span> {t.monitors.count[state]}</span>
+                  <span><span className="figures text-ink">{groups.get(state)!.length}</span> {t.monitors.count[state](groups.get(state)!.length)}</span>
                 </li>
               ))}
             </ul>

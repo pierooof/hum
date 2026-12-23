@@ -67,8 +67,10 @@ export default function AccountPage() {
             {(props) => <input {...props} name="newPassword" type="password" autoComplete="new-password" />}
           </Field>
           <FormError error={password.error} fields={['currentPassword', 'newPassword']} />
-          <Button type="submit" disabled={password.isPending}>{t.account.change}</Button>
-          <p role="status" className="text-sm text-soft empty:hidden">{password.isSuccess && t.account.changed}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Button type="submit" disabled={password.isPending}>{t.account.change}</Button>
+            <p role="status" className="text-sm text-soft">{password.isSuccess && t.account.changed}</p>
+          </div>
         </Section>
 
         <Section
