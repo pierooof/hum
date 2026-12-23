@@ -1,0 +1,183 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MonitorState {
+  PENDING
+  UP
+  DOWN
+}
+
+enum CheckMethod {
+  GET
+  HEAD
+}
+
+enum CheckTrigger {
+  SCHEDULED
+  MANUAL
+}
+
+enum CheckError {
+  DNS
+  CONNECTION
+  TLS
+  TIMEOUT
+  HTTP_STATUS
+  TOO_MANY_REDIRECTS
+  BLOCKED_ADDRESS
+  INTERNAL
+}
+
+enum IncidentResolution {
+  RECOVERED
+  PAUSED
+  CONFIG_CHANGED
+}
+
+model User {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  name         String
+  locale       String       @default("en")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions     Session[]
+  monitors     Monitor[]
+  statusPages  StatusPage[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+// Partial indexes on this table and on incident live in the SQL migration.
+model Monitor {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId               String              @map("user_id") @db.Uuid
+  name                 String
+  url                  String
+  hostname             String
+  method               CheckMethod         @default(GET)
+  intervalSeconds      Int                 @map("interval_seconds")
+  timeoutMs            Int                 @map("timeout_ms")
+  enabled              Boolean             @default(true)
+  state                MonitorState        @default(PENDING)
+  stateSince           DateTime?           @map("state_since") @db.Timestamptz(3)
+  consecutiveFailures  Int                 @default(0) @map("consecutive_failures")
+  consecutiveSuccesses Int                 @default(0) @map("consecutive_successes")
+  streakStartedAt      DateTime?           @map("streak_started_at") @db.Timestamptz(3)
+  nextCheckAt          DateTime            @default(now()) @map("next_check_at") @db.Timestamptz(3)
+  lastCheckedAt        DateTime?           @map("last_checked_at") @db.Timestamptz(3)
+  lastLatencyMs        Int?                @map("last_latency_ms")
+  lastStatusCode       Int?                @map("last_status_code")
+  lastError            CheckError?         @map("last_error")
+  configVersion        Int                 @default(1) @map("config_version")
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checks               CheckResult[]
+  hourlyStats          MonitorHourlyStat[]
+  incidents            Incident[]
+  statusPages          StatusPageMonitor[]
+
+  @@index([userId])
+  @@index([hostname])
+  @@map("monitor")
+}
+
+model CheckResult {
+  id          BigInt       @id @default(autoincrement())
+  monitorId   String       @map("monitor_id") @db.Uuid
+  scheduledAt DateTime     @map("scheduled_at") @db.Timestamptz(3)
+  checkedAt   DateTime     @map("checked_at") @db.Timestamptz(3)
+  trigger     CheckTrigger
+  ok          Boolean
+  statusCode  Int?         @map("status_code")
+  latencyMs   Int?         @map("latency_ms")
+  error       CheckError?
+  monitor     Monitor      @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@unique([monitorId, scheduledAt])
+  @@index([monitorId, checkedAt(sort: Desc)])
+  @@index([checkedAt])
+  @@map("check_result")
+}
+
+model MonitorHourlyStat {
+  monitorId    String   @map("monitor_id") @db.Uuid
+  hourStart    DateTime @map("hour_start") @db.Timestamptz(3)
+  upCount      Int      @default(0) @map("up_count")
+  downCount    Int      @default(0) @map("down_count")
+  latencySumMs BigInt   @default(0) @map("latency_sum_ms")
+  latencyMinMs Int?     @map("latency_min_ms")
+  latencyMaxMs Int?     @map("latency_max_ms")
+  monitor      Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@id([monitorId, hourStart])
+  @@map("monitor_hourly_stat")
+}
+
+model Incident {
+  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  monitorId  String              @map("monitor_id") @db.Uuid
+  startedAt  DateTime            @map("started_at") @db.Timestamptz(3)
+  resolvedAt DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  cause      CheckError
+  statusCode Int?                @map("status_code")
+  resolution IncidentResolution?
+  monitor    Monitor             @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, startedAt(sort: Desc)])
+  @@map("incident")
+}
+
+model StatusPage {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  slug        String              @unique
+  title       String
+  description String?
+  published   Boolean             @default(false)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monitors    StatusPageMonitor[]
+
+  @@index([userId])
+  @@map("status_page")
+}
+
+model StatusPageMonitor {
+  statusPageId String     @map("status_page_id") @db.Uuid
+  monitorId    String     @map("monitor_id") @db.Uuid
+  displayName  String     @map("display_name")
+  position     Int
+  statusPage   StatusPage @relation(fields: [statusPageId], references: [id], onDelete: Cascade)
+  monitor      Monitor    @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@id([statusPageId, monitorId])
+  @@index([monitorId])
+  @@map("status_page_monitor")
+}
+
+model WorkerHeartbeat {
+  id         Int      @id @default(1)
+  lastTickAt DateTime @map("last_tick_at") @db.Timestamptz(3)
+
+  @@map("worker_heartbeat")
+}

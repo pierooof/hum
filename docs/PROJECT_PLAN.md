@@ -1,4 +1,4 @@
-# Statusly: plan de proyecto
+# Hum: plan de proyecto
 
 Estado: propuesta pendiente de revisión. Fecha: 23-12-2026. Todavía no hay código.
 
@@ -32,7 +32,7 @@ Decisiones ya tomadas: cola sobre PostgreSQL (pg-boss) sin Redis, interfaz en in
 
 ## 1. Resumen del producto
 
-Statusly comprueba periódicamente sitios web y servicios HTTP/HTTPS y muestra si responden, cuánto tardan y desde cuándo fallan. Cada usuario tiene un panel privado y puede publicar páginas de estado accesibles por URL.
+Hum comprueba periódicamente sitios web y servicios HTTP/HTTPS y muestra si responden, cuánto tardan y desde cuándo fallan. Cada usuario tiene un panel privado y puede publicar páginas de estado accesibles por URL.
 
 **Para quién:** desarrolladores y equipos pequeños con pocos servicios que vigilar.
 
@@ -209,11 +209,11 @@ erDiagram
 ## 5. Estructura de carpetas
 
 ```text
-statusly/
+hum/
 ├── apps/
 │   ├── web/                    # React + Vite + Tailwind
 │   │   ├── src/
-│   │   │   ├── features/       # auth, monitors, incidents, status-pages, account
+│   │   │   ├── pages/          # una por ruta
 │   │   │   ├── components/     # UI compartida (HeartbeatStrip, gráficas...)
 │   │   │   ├── i18n/           # en.ts, es.ts
 │   │   │   ├── lib/            # cliente API, formateadores
@@ -245,7 +245,7 @@ statusly/
 Todos los `timestamp` son `timestamptz` en UTC. Los identificadores son UUID, salvo `check_result` (bigint).
 
 ### user
-`id`, `email` (único, en minúsculas), `password_hash`, `name`, `locale` (`en` | `es`), `created_at`, `updated_at`
+`id`, `email` (único, en minúsculas), `password_hash`, `name`, `locale` (`en` | `es`), `created_at`
 
 ### session
 `id`, `user_id`, `token_hash` (único), `expires_at`, `created_at`
@@ -259,11 +259,11 @@ Todos los `timestamp` son `timestamptz` en UTC. Los identificadores son UUID, sa
 | `method` | `GET` (por defecto) o `HEAD` |
 | `interval_seconds`, `timeout_ms` | El timeout es siempre menor que el intervalo |
 | `enabled` | Falso significa pausado |
-| `state` | `PENDING`, `UP`, `DOWN` |
-| `consecutive_failures`, `consecutive_successes` | Para incidentes |
-| `next_check_at`, `last_checked_at`, `last_latency_ms`, `last_status_code` | Programación y lectura rápida del dashboard |
+| `state`, `state_since` | `PENDING`, `UP`, `DOWN`, y desde cuándo |
+| `consecutive_failures`, `consecutive_successes`, `streak_started_at` | Para incidentes: el inicio es el primer fallo de la racha |
+| `next_check_at`, `last_checked_at`, `last_latency_ms`, `last_status_code`, `last_error` | Programación y lectura rápida del dashboard |
 | `config_version` | Sube al cambiar URL o método; descarta resultados obsoletos |
-| `created_at`, `updated_at` | |
+| `created_at` | |
 
 Índice: `(next_check_at) WHERE enabled`, `(user_id)`, `(hostname)`.
 
@@ -322,12 +322,12 @@ Prefijo `/api/v1`. JSON. Sesión por cookie. Validación con los esquemas Zod de
 | `DELETE /me` | Elimina la cuenta y sus datos (pide contraseña) |
 | `GET /monitors` · `POST /monitors` | Listar y crear |
 | `GET /monitors/:id` · `PATCH /monitors/:id` · `DELETE /monitors/:id` | Detalle, edición (incluye pausar) y borrado |
-| `POST /monitors/:id/checks` | Comprobar ahora. `202`; una cada 30 s por monitor |
+| `POST /monitors/:id/checks` | Comprobar ahora. `202`, o `409` si ya hay una en cola o en curso; una cada 30 s por monitor |
 | `GET /monitors/:id/checks?cursor=&limit=` | Historial paginado |
 | `GET /monitors/:id/metrics?range=24h\|7d\|30d` | Uptime, latencia, serie temporal |
 | `GET /incidents?monitorId=&status=&cursor=` | Incidentes del usuario |
 | `GET /status-pages` · `POST /status-pages` | Listar y crear |
-| `GET /status-pages/:id` · `PATCH` · `DELETE` | Gestión, incluidos monitores y orden |
+| `GET /status-pages/:id` · `PUT` · `DELETE` | Gestión; `PUT` reemplaza la página entera, con sus monitores y su orden |
 | `GET /public/status-pages/:slug` | Sin sesión; caché de 30 s |
 | `GET /system/status` | Último latido del worker (con sesión) |
 | `GET /health/live` · `GET /health/ready` | Sondas, sin prefijo |
@@ -482,7 +482,7 @@ Seguimiento manual, máximo 5. Cada salto repite las validaciones de 11.1 a 11.3
 - El cuerpo de la respuesta se descarta (conexión cerrada tras las cabeceras): no se almacena ni se devuelve.
 - El usuario solo ve código, latencia y categoría de error; nunca mensajes internos, IP resueltas ni contenido.
 - No existe ningún endpoint que haga una petición de forma síncrona y devuelva el resultado.
-- `User-Agent` identificable de Statusly, con URL de contacto configurable.
+- `User-Agent` identificable de Hum, con URL de contacto configurable.
 
 ### 11.6 Límites de frecuencia y recursos
 
@@ -521,7 +521,7 @@ El límite por IP es en memoria: vale con una sola instancia de `web`. Con varia
 
 ### 11.9 Riesgo residual
 
-Alguien puede usar Statusly para comprobar si un puerto permitido responde en un host público, o para dirigir tráfico periódico a un tercero. Las cuotas y el intervalo mínimo lo acotan, pero no lo eliminan.
+Alguien puede usar Hum para comprobar si un puerto permitido responde en un host público, o para dirigir tráfico periódico a un tercero. Las cuotas y el intervalo mínimo lo acotan, pero no lo eliminan.
 
 ## 12. Gestión de errores
 
@@ -563,7 +563,7 @@ Logs en JSON a stdout con `requestId` o `jobId`, sin contraseñas, tokens, cooki
 - El checker recibe la política de direcciones y el resolutor DNS como parámetros, para simular rebinding sin depender de Internet.
 - **Ninguna prueba sale a Internet.**
 - La fase 6 no se conecta al scheduler hasta que las pruebas SSRF pasen.
-- CI en GitHub Actions: tipos, lint, Vitest con PostgreSQL y Playwright.
+- CI en GitHub Actions: tipos, Vitest con PostgreSQL y Playwright.
 
 ## 14. Despliegue
 
@@ -571,18 +571,20 @@ Logs en JSON a stdout con `requestId` o `jobId`, sin contraseñas, tokens, cooki
 flowchart LR
   G[GitHub main] --> B[Build de la imagen Docker]
   B --> M[Pre-deploy: prisma migrate deploy]
-  M --> W["Servicio web: node web.js"]
-  B --> K["Servicio worker: node worker.js"]
+  M --> W["Servicio web: node src/web.ts"]
+  B --> K["Servicio worker: node src/worker.ts"]
   W --> P[("PostgreSQL de Railway")]
   K --> P
 ```
 
+- Node 24 ejecuta el TypeScript del servidor directamente, sin paso de compilación. En local, `tsx`.
 - Una imagen, dos servicios con distinto comando de arranque, una réplica cada uno.
 - Las migraciones solo se ejecutan en el *pre-deploy* de `web`. Como el worker puede arrancar antes o después, cada migración debe ser compatible con la versión anterior.
 - *Healthcheck* de `web` en `/health/ready`; el worker usa política de reinicio y el latido en base de datos.
 - Conexión a PostgreSQL por la red privada, con un *pool* pequeño (unas 5 conexiones por proceso más las de la cola).
-- Copias de seguridad de PostgreSQL activadas.
-- **No se despliega sin tu confirmación**, porque genera coste.
+- El dominio `hum.pierooof.dev` es un CNAME de Cloudflare con el proxy activado, como el resto de proyectos. No hace falta un Worker.
+- El límite de peticiones usa `X-Real-IP`, que Railway reescribe con la IP del visitante.
+- Las copias de seguridad, programadas y manuales exigen el plan Pro de Railway; en Hobby hay que usar `pg_dump`.
 
 **Coste estimado.** Railway cobra por uso: aproximadamente 10 USD por GB de RAM y 20 USD por vCPU al mes, más 0,05 USD por GB de salida, y el plan Hobby cuesta 5 USD con 5 USD de uso incluidos. Con unos 0,5 a 0,6 GB entre `web`, `worker` y PostgreSQL, el total rondaría 5 a 8 USD al mes. Son cifras por confirmar en [railway.com/pricing](https://railway.com/pricing) antes de desplegar; conviene fijar un límite de gasto.
 
@@ -600,7 +602,7 @@ flowchart LR
 | `MAX_MONITORS_PER_USER` | web | `10` | Cuota |
 | `MAX_MONITORS_TOTAL` | web | `500` | Cuota global |
 | `RAW_RETENTION_DAYS` | worker | `14` | Retención de resultados |
-| `CHECKER_USER_AGENT` | worker | `Statusly/1.0` | Identificación saliente |
+| `CHECKER_USER_AGENT` | worker | `Hum/1.0` | Identificación saliente |
 
 Se validan con Zod al arrancar; si falta una obligatoria, el proceso no inicia. El repositorio incluirá `.env.example` y nunca secretos.
 
@@ -734,7 +736,7 @@ No habrá degradados, brillos, pantalla de carga ni WebGL: es una herramienta de
 ```text
 Dashboard
 ┌──────────┬──────────────────────────────────────────────┐
-│ Statusly │ Monitors                      [Add monitor]  │
+│ Hum      │ Monitors                      [Add monitor]  │
 │ Monitors │ 4 up · 1 down · 1 paused                     │
 │ Incidents│ ┌──────────────────────────────────────────┐ │
 │ Pages    │ │ ▼ Down  API       503   99.12%   12 min  │ │

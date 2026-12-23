@@ -1,0 +1,27 @@
+{
+  "name": "hum",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "npm run migrate -w @hum/server",
+    "dev:web": "npm run dev:web -w @hum/server",
+    "dev:worker": "npm run dev:worker -w @hum/server",
+    "dev:ui": "npm run dev -w @hum/web",
+    "build": "npm run generate -w @hum/server && npm run build -w @hum/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w @hum/server && npm run test -w @hum/web",
+    "e2e": "npm run e2e -w @hum/web",
+    "seed": "npm run seed -w @hum/server"
+  },
+  "devDependencies": {
+    "typescript": "5.9"
+  }
+}
