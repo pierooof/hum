@@ -14,6 +14,7 @@ export const en = {
     language: 'Language',
     skip: 'Skip to content',
     menu: 'Menu',
+    darkMode: 'Dark mode',
     failed: 'This could not be loaded',
     notFound: 'This page does not exist',
     backHome: 'Go to monitors',

@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 import type { UserDto } from '@hum/shared'
 import { Logo } from '../components/status.tsx'
 import { Plate, Strings, type HumString } from '../components/Strings.tsx'
+import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Button, Field, fieldErrors, FormError, LanguageSelect } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
 import { api, useMe } from '../lib/api.ts'
@@ -33,7 +34,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <p className="px-4 pt-5 pb-8 text-sm text-soft max-lg:sr-only sm:px-8">{t.monitors.legend}</p>
       </Plate>
       <div className="flex flex-col px-4 pb-16 sm:px-8">
-        <div className="flex h-16 items-center justify-end lg:h-20"><LanguageSelect /></div>
+        <div className="flex h-16 items-center justify-end gap-2 lg:h-20"><LanguageSelect /><ThemeToggle /></div>
         <div className="m-auto w-full max-w-sm">
           <h1 className="display mb-8 text-[32px] leading-10">{title}</h1>
           <form

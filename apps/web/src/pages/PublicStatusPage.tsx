@@ -4,6 +4,7 @@ import { useParams } from 'react-router'
 import type { PublicStatusPageDto } from '@hum/shared'
 import { Logo, StatusLabel } from '../components/status.tsx'
 import { overallState, Plate, Strings } from '../components/Strings.tsx'
+import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Empty, LanguageSelect, QueryState } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
 import { api, ApiFailure } from '../lib/api.ts'
@@ -95,7 +96,7 @@ export default function PublicStatusPage() {
       <title>{page?.title ?? 'Hum'}</title>
       <header className="flex min-h-20 items-center justify-between gap-4">
         <h1 className="display text-xl">{page?.title ?? 'Hum'}</h1>
-        <LanguageSelect />
+        <div className="flex shrink-0 items-center gap-2"><LanguageSelect /><ThemeToggle /></div>
       </header>
       <main className="flex-1 pb-16">
         {missing ? (

@@ -722,6 +722,7 @@ Las pruebas unitarias y de integración se escriben **en cada fase**; la fase 11
 | Fondo / superficie / línea | `#E4E8E6` / `#FAFBFB` / tinta al 13 % |
 | Texto principal / secundario / atenuado | `#14201D` / `#43504C` / `#586561` |
 | Estado | correcto `#14795A`, caído `#BD2C1C`, atención `#995A00`, siempre con forma propia |
+| Tema oscuro | Fondo `#0F1513`, superficie `#19211E`, tinta `#E8EDEB`. Sigue al sistema hasta que se elige; el cambio se extiende en círculo desde el botón |
 | Placa | verde `#0D4A3C`, roja `#98230F`, gris `#3A4541`; `.plate` redefine los tokens, así que lo que va dentro se adapta solo |
 | Acción principal | Verde esmalte con texto blanco; dentro de una placa, al revés |
 | Tipografía | Archivo variable; ensanchada al 118 % en titulares, cifras con `tabular-nums` |

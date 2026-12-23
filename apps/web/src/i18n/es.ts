@@ -16,6 +16,7 @@ export const es: Dictionary = {
     language: 'Idioma',
     skip: 'Saltar al contenido',
     menu: 'Menú',
+    darkMode: 'Modo oscuro',
     failed: 'No se ha podido cargar',
     notFound: 'Esta página no existe',
     backHome: 'Ir a los monitores',

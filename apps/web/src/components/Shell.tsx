@@ -6,6 +6,7 @@ import type { SystemStatusDto, UserDto } from '@hum/shared'
 import { useI18n } from '../i18n/index.tsx'
 import { api, endSession, useMe } from '../lib/api.ts'
 import { Logo } from './status.tsx'
+import { ThemeToggle } from './ThemeToggle.tsx'
 import { QueryState } from './ui.tsx'
 
 const rowClass =
@@ -32,14 +33,13 @@ function TopBar({ user }: { user: UserDto }) {
   const logout = useMutation({ mutationFn: () => api('POST', '/auth/logout'), onSuccess: endSession })
 
   return (
-    <header className="mx-auto max-w-7xl px-4 sm:px-6 lg:flex lg:h-20 lg:items-center lg:gap-8">
-      <div className="flex h-16 items-center justify-between">
-        <Link to="/" className="rounded-control"><Logo /></Link>
-        <button type="button" aria-expanded={open} aria-controls="nav" aria-label={t.common.menu} onClick={() => setOpen(!open)} className="grid size-10 place-items-center rounded-control text-ink hover:bg-raised lg:hidden">
-          <Menu {...icon} />
-        </button>
-      </div>
-      <nav id="nav" className={`flex-1 flex-col gap-1 pb-4 lg:flex lg:flex-row lg:pb-0 ${open ? 'flex' : 'hidden'}`}>
+    <header className="mx-auto max-w-7xl px-4 flex flex-wrap items-center sm:px-6 lg:h-20">
+      <Link to="/" className="mr-auto flex h-16 items-center rounded-control lg:mr-8"><Logo /></Link>
+      <ThemeToggle className="lg:order-1" />
+      <button type="button" aria-expanded={open} aria-controls="nav" aria-label={t.common.menu} onClick={() => setOpen(!open)} className="grid size-10 place-items-center rounded-control text-ink hover:bg-raised lg:hidden">
+        <Menu {...icon} />
+      </button>
+      <nav id="nav" className={`flex-col gap-1 pb-4 max-lg:w-full lg:flex lg:flex-1 lg:flex-row lg:pb-0 ${open ? 'flex' : 'hidden'}`}>
         <Link to="/" className={rowClass} aria-current={pathname === '/' || pathname.startsWith('/monitors') ? 'page' : undefined}>{t.nav.monitors}</Link>
         <NavLink to="/incidents" className={rowClass}>{t.nav.incidents}</NavLink>
         <NavLink to="/status-pages" className={rowClass}>{t.nav.pages}</NavLink>
