@@ -88,7 +88,7 @@ export default function PublicStatusPage() {
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 sm:px-6">
       <title>{page?.title ?? 'Hum'}</title>
       <header className="flex min-h-20 items-center justify-between gap-4">
-        {page ? <h1 className="text-lg font-medium">{page.title}</h1> : <span />}
+        <h1 className="text-lg font-medium">{page?.title ?? 'Hum'}</h1>
         <LanguageSelect />
       </header>
       <main className="flex-1 pb-16">
