@@ -143,3 +143,7 @@ Rate limits read the visitor's address from `X-Real-IP`, so the proxy in front o
 - No alerts yet: you have to open Hum to see an incident
 - No email verification or password recovery
 - Checks run from a single location
+
+## License
+
+[MIT](LICENSE)
