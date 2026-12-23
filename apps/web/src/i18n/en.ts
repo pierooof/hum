@@ -47,6 +47,10 @@ export const en = {
     strip: (ok: number, total: number) => `Latest ${total} checks, ${ok} successful`,
     stripEmpty: 'No checks yet',
     noCheck: 'No check',
+    legend: 'Each string is a site. Slow ones hum lower, and a cut string has stopped answering.',
+    paused: 'Everything is paused',
+    down: (n: number) => (n === 1 ? '1 site is down' : `${n} sites are down`),
+    allUp: 'Everything is humming',
   },
   form: {
     addTitle: 'Add monitor',

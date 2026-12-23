@@ -7,8 +7,8 @@ import { api, endSession, useMe } from '../lib/api.ts'
 
 function Section({ title, onSubmit, children }: { title: string; onSubmit: (event: FormEvent<HTMLFormElement>) => void; children: ReactNode }) {
   return (
-    <section className="panel p-6">
-      <h2 className="mb-5 text-lg font-medium">{title}</h2>
+    <section className="grid gap-x-10 gap-y-5 p-5 sm:p-8 md:grid-cols-[14rem_minmax(0,26rem)]">
+      <h2 className="display text-xl">{title}</h2>
       <form noValidate className="space-y-5" onSubmit={onSubmit}>{children}</form>
     </section>
   )
@@ -26,10 +26,10 @@ export default function AccountPage() {
   const remove = useMutation({ mutationFn: (data: FormData) => api('DELETE', '/me', Object.fromEntries(data)), onSuccess: endSession })
 
   return (
-    <div className="max-w-xl">
+    <>
       <title>{`${t.account.title} | Hum`}</title>
       <PageHeader title={t.account.title} />
-      <div className="space-y-6">
+      <div className="panel divide-y divide-line">
         <Section
           title={t.account.profile}
           onSubmit={(event) => {
@@ -88,6 +88,6 @@ export default function AccountPage() {
           <Button type="submit" variant="danger" disabled={remove.isPending}>{t.account.delete}</Button>
         </Section>
       </div>
-    </div>
+    </>
   )
 }

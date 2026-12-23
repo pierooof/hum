@@ -41,7 +41,7 @@ function Editor({ page, monitors, onClose }: { page?: StatusPageDto | undefined;
     ;[next[index], next[index + by]] = [next[index + by]!, next[index]!]
     setEntries(next)
   }
-  const moveClass = 'grid size-8 place-items-center rounded-md text-muted transition-colors enabled:hover:bg-raised enabled:hover:text-ink disabled:opacity-30'
+  const moveClass = 'grid size-8 place-items-center rounded-control text-muted transition-colors enabled:hover:bg-raised enabled:hover:text-ink disabled:opacity-30'
 
   return (
     <Dialog title={page ? page.title : t.pages.add} onClose={onClose}>
@@ -73,7 +73,7 @@ function Editor({ page, monitors, onClose }: { page?: StatusPageDto | undefined;
           <ul className="space-y-2">
             {entries.map((entry, index) => (
               <li key={entry.monitorId} className="flex items-center gap-2">
-                <input type="checkbox" className="size-4 shrink-0 accent-ink" checked={entry.included} aria-label={entry.displayName} onChange={(event) => update(index, { included: event.target.checked })} />
+                <input type="checkbox" className="size-4 shrink-0 accent-action" checked={entry.included} aria-label={entry.displayName} onChange={(event) => update(index, { included: event.target.checked })} />
                 <input className={inputClass} aria-label={`${t.pages.displayName}: ${entry.displayName}`} maxLength={80} value={entry.displayName} disabled={!entry.included} onChange={(event) => update(index, { displayName: event.target.value })} />
                 <button type="button" className={moveClass} disabled={index === 0} aria-label={t.pages.moveUp(entry.displayName)} onClick={() => move(index, -1)}><ArrowUp size={16} strokeWidth={1.5} aria-hidden /></button>
                 <button type="button" className={moveClass} disabled={index === entries.length - 1} aria-label={t.pages.moveDown(entry.displayName)} onClick={() => move(index, 1)}><ArrowDown size={16} strokeWidth={1.5} aria-hidden /></button>
@@ -82,7 +82,7 @@ function Editor({ page, monitors, onClose }: { page?: StatusPageDto | undefined;
           </ul>
         </fieldset>
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="published" defaultChecked={page?.published} className="mt-1 size-4 accent-ink" />
+          <input type="checkbox" name="published" defaultChecked={page?.published} className="mt-1 size-4 accent-action" />
           <span>
             {t.pages.publish}
             <span className="block text-[13px] text-muted">{t.pages.publishHint}</span>
@@ -124,11 +124,11 @@ export default function StatusPagesPage() {
       <PageHeader title={t.pages.title}>{!!query.data?.length && add}</PageHeader>
       <QueryState query={query}>
         {query.data?.length === 0 && <Empty title={t.pages.emptyTitle} text={t.pages.emptyText}>{add}</Empty>}
-        <ul className="space-y-3">
+        <ul className="panel divide-y divide-line empty:hidden">
           {query.data?.map((page) => (
-            <li key={page.id} className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+            <li key={page.id} className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6">
               <div className="min-w-0">
-                <h2 className="truncate font-medium">{page.title}</h2>
+                <h2 className="truncate text-lg font-semibold">{page.title}</h2>
                 <p className="truncate text-sm text-soft">
                   <span className="figures">/s/{page.slug}</span>
                   {`  ·  ${page.published ? t.pages.published : t.pages.draft}  ·  ${t.pages.serviceCount(page.monitors.length)}`}

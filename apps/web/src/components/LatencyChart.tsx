@@ -9,7 +9,7 @@ import { QueryState } from './ui.tsx'
 
 const HOUR = 3_600_000
 const SPAN: Record<Range, number> = { '24h': 24 * HOUR, '7d': 168 * HOUR, '30d': 720 * HOUR }
-const axis = { fill: 'var(--color-muted)', fontSize: 12, fontFamily: 'var(--font-mono)' }
+const axis = { fill: 'var(--color-muted)', fontSize: 12, fontFamily: 'var(--font-sans)' }
 
 function FailureMark({ cx, cy, payload }: { cx?: number; cy?: number; payload?: ChartPoint }) {
   if (cx === undefined || cy === undefined || payload?.failed == null) return null
@@ -31,22 +31,22 @@ export function LatencyChart({ monitor }: { monitor: MonitorDto }) {
   const tick = (value: number) => (now - start <= 24 * HOUR ? f.time(value) : f.day(value))
 
   return (
-    <section className="panel p-5" aria-labelledby="latency-title">
+    <section className="panel p-5 sm:p-6" aria-labelledby="latency-title">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="latency-title" className="font-medium">{t.detail.latency}</h2>
+          <h2 id="latency-title" className="display text-xl">{t.detail.latency}</h2>
           <p className="mt-0.5 text-[13px] text-muted">
             {range !== '24h' ? t.detail.hourly : query.data?.p95LatencyMs != null ? t.detail.p95(f.ms(query.data.p95LatencyMs)) : ' '}
           </p>
         </div>
-        <div role="group" aria-label={t.detail.range} className="flex rounded-lg border border-line p-0.5">
+        <div role="group" aria-label={t.detail.range} className="flex gap-1">
           {RANGES.map((option) => (
             <button
               key={option}
               type="button"
               aria-pressed={range === option}
               onClick={() => setRange(option)}
-              className="h-8 rounded-md px-3 text-[13px] text-soft transition-colors hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink"
+              className="h-9 rounded-control px-3 text-sm text-soft transition-colors hover:bg-raised hover:text-ink aria-pressed:bg-ink aria-pressed:text-surface"
             >
               {t.detail.ranges[option]}
             </button>
@@ -70,8 +70,8 @@ export function LatencyChart({ monitor }: { monitor: MonitorDto }) {
                     const point = payload?.[0]?.payload as ChartPoint | undefined
                     if (!active || !point || (point.latency === null && point.failed === null)) return null
                     return (
-                      <div className="figures rounded-md border border-line bg-raised px-3 py-2 text-xs">
-                        <p className="text-soft">{f.shortDateTime(point.time)}</p>
+                      <div className="figures rounded-control bg-ink px-3 py-2 text-xs text-surface">
+                        <p>{f.shortDateTime(point.time)}</p>
                         {point.latency !== null && <p>{f.ms(point.latency)}</p>}
                         {point.down > 0 && <p>{`${t.detail.failures}: ${point.down}`}</p>}
                       </div>

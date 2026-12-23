@@ -2,20 +2,24 @@
 
 @theme {
   --color-*: initial;
-  --color-ground: #101113;
-  --color-surface: #17181b;
-  --color-raised: #222327;
-  --color-line: rgb(236 237 238 / 0.09);
-  --color-edge: rgb(236 237 238 / 0.22);
-  --color-ink: #ecedee;
-  --color-soft: #b4b7bd;
-  --color-muted: #8f939a;
-  --color-up: #4cc38a;
-  --color-down: #f0616d;
-  --color-warn: #e5b454;
+  --color-ground: #e4e8e6;
+  --color-surface: #fafbfb;
+  --color-raised: #edf0ef;
+  --color-line: rgb(20 32 29 / 0.13);
+  --color-edge: #7b8884;
+  --color-ink: #14201d;
+  --color-soft: #43504c;
+  --color-muted: #586561;
+  --color-up: #14795a;
+  --color-down: #bd2c1c;
+  --color-warn: #995a00;
+  --color-action: #0d4a3c;
+  --color-action-hover: #14201d;
+  --color-on-action: #ffffff;
   --color-transparent: transparent;
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 4px;
+  --radius-plate: 8px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,11 +30,11 @@
     background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    scrollbar-color: var(--color-raised) transparent;
+    scrollbar-color: var(--color-edge) transparent;
   }
   body {
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 16px;
+    line-height: 24px;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
@@ -42,26 +46,72 @@
     cursor: pointer;
   }
   dialog::backdrop {
-    background: rgb(8 8 9 / 0.7);
+    background: rgb(20 32 29 / 0.55);
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
     ::after {
       transition-duration: 0s !important;
-      animation-duration: 0s !important;
+      animation: none !important;
     }
   }
 }
 
 @layer components {
   .figures {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+  /* Wide lettering, as stamped on a machine's nameplate. */
+  .display {
+    font-stretch: 118%;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
   .panel {
-    border: 1px solid var(--color-line);
-    border-radius: 12px;
+    border-radius: var(--radius-plate);
     background: var(--color-surface);
   }
+  /* The enamel plate. It repaints the tokens, so anything placed on it stays legible. */
+  .plate {
+    --color-ground: #0d4a3c;
+    --color-surface: var(--color-ground);
+    --color-raised: rgb(255 255 255 / 0.12);
+    --color-line: rgb(255 255 255 / 0.2);
+    --color-edge: rgb(255 255 255 / 0.5);
+    --color-ink: #ffffff;
+    --color-soft: #dfe9e5;
+    --color-muted: #c9d8d2;
+    --color-up: #ffffff;
+    --color-down: #ffffff;
+    --color-warn: #ffffff;
+    --color-action: #ffffff;
+    --color-action-hover: #dfe9e5;
+    --color-on-action: var(--color-ground);
+    overflow: hidden;
+    border-radius: var(--radius-plate);
+    background: var(--color-ground);
+    color: var(--color-ink);
+    transition: background-color 600ms var(--ease-out);
+  }
+  .plate[data-state='DOWN'] {
+    --color-ground: #98230f;
+    --color-soft: #f7e4df;
+    --color-muted: #f0cfc7;
+    --color-action-hover: #f7e4df;
+  }
+  .plate:is([data-state='PENDING'], [data-state='PAUSED']) {
+    --color-ground: #3a4541;
+  }
+  /* Plucked when new results arrive, then it rings down in under five seconds. */
+  .string {
+    transform-origin: 0 20px;
+    animation: ring var(--ring, 4s) ease-in-out;
+  }
+}
+
+@keyframes ring {
+  0%, 24%, 46%, 66%, 84%, 100% { transform: scaleY(1); }
+  12%, 35%, 56%, 75%, 92% { transform: scaleY(-1); }
 }

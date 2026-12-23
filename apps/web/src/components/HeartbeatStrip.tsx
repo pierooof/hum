@@ -90,7 +90,7 @@ export function HeartbeatStrip({ monitor, height = 32, incidents = [] }: Props) 
 
       {active !== null && (
         <div
-          className="figures pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-md border border-line bg-raised px-2 py-1 text-xs"
+          className="figures pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-control bg-ink px-2 py-1 text-xs text-surface"
           style={{ left: `${left}%`, transform: `translateX(${left > 75 ? '-100%' : left < 25 ? '0' : '-50%'})` }}
         >
           {slot ? `${f.shortDateTime(slot.at)}  ${slot.ok ? f.ms(slot.latencyMs) : t.state.DOWN}` : t.monitors.noCheck}

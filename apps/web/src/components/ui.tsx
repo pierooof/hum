@@ -2,16 +2,17 @@ import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'r
 import { X } from 'lucide-react'
 import { ApiFailure } from '../lib/api.ts'
 import { useI18n } from '../i18n/index.tsx'
+import { Plate, Strings } from './Strings.tsx'
 
 const buttonStyles = {
-  primary: 'bg-ink text-ground hover:bg-soft',
-  secondary: 'border border-line bg-raised text-ink hover:border-edge',
+  primary: 'bg-action text-on-action hover:bg-action-hover',
+  secondary: 'border border-edge text-ink hover:bg-raised',
   quiet: 'text-soft hover:bg-raised hover:text-ink',
-  danger: 'border border-down/40 text-down hover:bg-down/10',
+  danger: 'border border-down/50 text-down hover:bg-down/10',
 }
 
 export function buttonClass(variant: keyof typeof buttonStyles = 'secondary') {
-  return `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-[color,background-color,border-color,scale] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]}`
+  return `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control px-3 text-sm sm:px-4 font-medium transition-[color,background-color,border-color,scale] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]}`
 }
 
 export function Button({ variant, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof buttonStyles }) {
@@ -19,7 +20,7 @@ export function Button({ variant, className = '', ...props }: ComponentProps<'bu
 }
 
 export const inputClass =
-  'h-10 w-full rounded-lg border border-edge bg-ground px-3 text-[15px] text-ink transition-colors placeholder:text-muted hover:border-muted aria-invalid:border-down'
+  'h-10 w-full rounded-control border border-edge bg-surface px-3 text-base text-ink transition-colors placeholder:text-muted hover:border-ink aria-invalid:border-down'
 
 interface FieldProps {
   label: string
@@ -83,10 +84,10 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       className="panel m-auto w-[min(30rem,calc(100vw-2rem))] p-6 text-ink"
     >
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h2 id={titleId} className="text-lg font-medium">
+        <h2 id={titleId} className="display text-xl">
           {title}
         </h2>
-        <button type="button" onClick={onClose} aria-label={t.common.close} className="-mr-2 grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink">
+        <button type="button" onClick={onClose} aria-label={t.common.close} className="-mr-2 grid size-9 place-items-center rounded-control text-muted transition-colors hover:bg-raised hover:text-ink">
           <X size={18} strokeWidth={1.5} aria-hidden />
         </button>
       </div>
@@ -112,20 +113,23 @@ export function ConfirmDelete({ title, text, pending, error, onConfirm, onClose 
 
 export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <h1 className="text-[28px] leading-9 font-medium tracking-[-0.01em]">{title}</h1>
+    <header className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <h1 className="display text-[32px] leading-10 sm:text-[40px] sm:leading-12">{title}</h1>
       {children}
     </header>
   )
 }
 
-export function Empty({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+export function Empty({ title, text, heading: Heading = 'h2', broken = false, children }: { title: string; text?: string; heading?: 'h1' | 'h2'; broken?: boolean; children?: ReactNode }) {
   return (
-    <div className="panel px-6 py-16 text-center">
-      <h2 className="text-lg font-medium">{title}</h2>
-      {text && <p className="mx-auto mt-2 max-w-md text-soft">{text}</p>}
-      {children && <div className="mt-6 flex justify-center">{children}</div>}
-    </div>
+    <Plate state="PENDING">
+      <div className="px-5 pt-8 sm:px-8">
+        <Heading className="display max-w-2xl text-2xl leading-8 sm:text-[32px] sm:leading-10">{title}</Heading>
+        {text && <p className="mt-3 max-w-md text-soft">{text}</p>}
+        {children && <div className="mt-6 flex">{children}</div>}
+      </div>
+      <div className="py-8"><Strings strings={[{ state: broken ? 'DOWN' : 'PENDING', latencyMs: null }]} /></div>
+    </Plate>
   )
 }
 
@@ -155,7 +159,7 @@ export function LanguageSelect({ className = '', onChange }: { className?: strin
         setLocale(next)
         onChange?.(next)
       }}
-      className={`h-9 rounded-lg bg-transparent px-2 text-sm text-soft transition-colors hover:text-ink [&>option]:bg-surface ${className}`}
+      className={`h-9 rounded-control bg-transparent px-2 text-sm text-soft transition-colors hover:text-ink [&>option]:bg-surface ${className}`}
     >
       <option value="en">English</option>
       <option value="es">Español</option>

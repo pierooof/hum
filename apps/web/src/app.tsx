@@ -36,9 +36,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 export function NotFound() {
   const { t } = useI18n()
   return (
-    <div className="mx-auto max-w-2xl px-4 py-24">
+    <div className="mx-auto max-w-3xl px-4 py-24">
       <title>{`${t.common.notFound} | Hum`}</title>
-      <Empty title={t.common.notFound}>
+      <Empty title={t.common.notFound} heading="h1" broken>
         <Link to="/" className={buttonClass()}>{t.common.backHome}</Link>
       </Empty>
     </div>
@@ -64,7 +64,7 @@ export function App() {
             <Route path="/status-pages" element={<StatusPagesPage />} />
             <Route path="/account" element={<AccountPage />} />
           </Route>
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<main><NotFound /></main>} />
         </Routes>
       </Suspense>
     </ErrorBoundary>
