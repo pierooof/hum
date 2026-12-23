@@ -1,0 +1,26 @@
+{
+  "name": "statusly",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "npm run migrate -w @statusly/server",
+    "dev:web": "npm run dev:web -w @statusly/server",
+    "dev:worker": "npm run dev:worker -w @statusly/server",
+    "dev:ui": "npm run dev -w @statusly/web",
+    "build": "npm run generate -w @statusly/server && npm run build -w @statusly/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w @statusly/server && npm run test -w @statusly/web",
+    "e2e": "npm run e2e -w @statusly/web"
+  },
+  "devDependencies": {
+    "typescript": "5.9"
+  }
+}
