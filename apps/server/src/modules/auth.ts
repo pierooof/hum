@@ -1,11 +1,12 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import type { Request, RequestHandler, Response } from 'express'
 import { Router } from 'express'
-import { deleteAccountSchema, loginSchema, passwordSchema, profileSchema, registerSchema, type Locale, type UserDto } from '@hum/shared'
+import { deleteAccountSchema, loginSchema, passwordSchema, profileSchema, registerSchema, type Locale, type RegistrationDto, type UserDto } from '@hum/shared'
 import { config } from '../config.ts'
 import { prisma } from '../db.ts'
 import { Prisma, type User } from '../generated/prisma/client.ts'
 import { ApiError, fieldError } from '../http/errors.ts'
+import { log } from '../log.ts'
 
 const COOKIE = 'hum_session'
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000
@@ -81,14 +82,44 @@ async function confirmPassword(user: User, password: string, field: string) {
   if (!(await verifyPassword(password, user.passwordHash))) throw fieldError(field, 'WRONG_PASSWORD')
 }
 
+/** Asks Cloudflare whether the visitor passed the challenge. Any doubt, including an outage, refuses the sign-up. */
+async function passedChallenge(token: string): Promise<boolean> {
+  if (!config.TURNSTILE_SECRET_KEY) return true
+  if (!token) return false
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret: config.TURNSTILE_SECRET_KEY, response: token }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    const result = (await res.json()) as { success: boolean; 'error-codes'?: string[] }
+    if (result.success !== true) log.warn('Turnstile refused a sign-up', { codes: result['error-codes'] })
+    return result.success === true
+  } catch (error) {
+    log.warn('Turnstile could not be reached', { error })
+    return false
+  }
+}
+
 export function authRoutes(limiter: RequestHandler): Router {
   const router = Router()
 
+  router.get('/auth/registration', (_req, res) => {
+    const body: RegistrationDto = { turnstileSiteKey: config.TURNSTILE_SITE_KEY || null }
+    res.json(body)
+  })
+
   router.post('/auth/register', limiter, async (req, res) => {
     if (!config.ALLOW_REGISTRATION) throw new ApiError(403, 'REGISTRATION_CLOSED')
-    const { password, ...data } = registerSchema.parse(req.body)
+    const { password, 'cf-turnstile-response': token, ...data } = registerSchema.parse(req.body)
+    if (!(await passedChallenge(token))) throw new ApiError(403, 'CHALLENGE_FAILED')
     const passwordHash = await hashPassword(password)
-    const user = await prisma.user.create({ data: { ...data, passwordHash } }).catch((error) => {
+    const user = await prisma.$transaction(async (tx) => {
+      // Serialises sign-ups so parallel requests cannot exceed the limit.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(7341002)`
+      if ((await tx.user.count()) >= config.MAX_USERS) throw new ApiError(409, 'REGISTRATION_FULL')
+      return tx.user.create({ data: { ...data, passwordHash } })
+    }).catch((error) => {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ApiError(409, 'EMAIL_TAKEN', { email: 'EMAIL_TAKEN' })
       }

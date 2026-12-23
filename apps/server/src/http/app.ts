@@ -16,6 +16,7 @@ import { publicStatusRoutes, statusPageRoutes } from '../modules/status-pages.ts
 import { ApiError, errorHandler, notFound } from './errors.ts'
 
 const WEB_DIST = fileURLToPath(new URL('../../../web/dist', import.meta.url))
+const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com'
 const WORKER_STALE_MS = 60_000
 
 const requestContext: RequestHandler = (req, res, next) => {
@@ -56,7 +57,12 @@ export function createApp({ rateLimits = true } = {}): Express {
   const https = config.APP_ORIGIN.startsWith('https:')
   app.use(
     helmet({
-      contentSecurityPolicy: { directives: { upgradeInsecureRequests: https ? [] : null } },
+      contentSecurityPolicy: {
+        directives: {
+          upgradeInsecureRequests: https ? [] : null,
+          ...(config.TURNSTILE_SITE_KEY && { scriptSrc: ["'self'", TURNSTILE_ORIGIN], frameSrc: [TURNSTILE_ORIGIN] }),
+        },
+      },
       strictTransportSecurity: https,
     }),
   )

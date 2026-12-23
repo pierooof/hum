@@ -181,6 +181,8 @@ export const en = {
     EMAIL_TAKEN: 'There is already an account with this email',
     INVALID_CREDENTIALS: 'Wrong email or password',
     REGISTRATION_CLOSED: 'Registration is closed',
+    REGISTRATION_FULL: 'There are no places left for new accounts right now',
+    CHALLENGE_FAILED: 'The security check did not finish. Wait for it and try again.',
     INVALID_URL: 'Enter a valid address',
     URL_NOT_ALLOWED: 'Only public HTTP or HTTPS addresses on ports 80, 443, 8080 and 8443',
     HOST_LIMIT_REACHED: 'You already have 3 monitors for this host',
