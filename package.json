@@ -18,7 +18,8 @@
     "build": "npm run generate -w @statusly/server && npm run build -w @statusly/web",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test -w @statusly/server && npm run test -w @statusly/web",
-    "e2e": "npm run e2e -w @statusly/web"
+    "e2e": "npm run e2e -w @statusly/web",
+    "seed": "npm run seed -w @statusly/server"
   },
   "devDependencies": {
     "typescript": "5.9"

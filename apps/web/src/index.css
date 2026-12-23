@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-ground: #101113;
+  --color-surface: #17181b;
+  --color-raised: #222327;
+  --color-line: rgb(236 237 238 / 0.09);
+  --color-edge: rgb(236 237 238 / 0.22);
+  --color-ink: #ecedee;
+  --color-soft: #b4b7bd;
+  --color-muted: #8f939a;
+  --color-up: #4cc38a;
+  --color-down: #f0616d;
+  --color-warn: #e5b454;
+  --color-transparent: transparent;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scrollbar-color: var(--color-raised) transparent;
+  }
+  body {
+    font-size: 15px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(8 8 9 / 0.7);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
+
+@layer components {
+  .figures {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+}

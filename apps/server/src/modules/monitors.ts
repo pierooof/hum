@@ -14,7 +14,9 @@ import { lockMonitor } from './monitor-store.ts'
 
 const MAX_PER_HOST = 3
 const MANUAL_COOLDOWN_MS = 30_000
-const BEATS = 40
+// Enough to fill the strip on the widest layout.
+const BEATS = 60
+const DETAIL_BEATS = 120
 
 const toDto = (m: Monitor): MonitorDto => ({
   id: m.id,
@@ -33,9 +35,9 @@ const toDto = (m: Monitor): MonitorDto => ({
   createdAt: m.createdAt.toISOString(),
 })
 
-async function summarise(monitors: Monitor[]): Promise<MonitorSummaryDto[]> {
+async function summarise(monitors: Monitor[], beatCount = BEATS): Promise<MonitorSummaryDto[]> {
   const ids = monitors.map((monitor) => monitor.id)
-  const [uptime, beats] = await Promise.all([uptimeFor(monitors), recentBeats(ids, BEATS)])
+  const [uptime, beats] = await Promise.all([uptimeFor(monitors), recentBeats(ids, beatCount)])
   return monitors.map((m) => ({ ...toDto(m), uptime: uptime.get(m.id)!, beats: beats.get(m.id)! }))
 }
 
@@ -104,7 +106,7 @@ export function monitorRoutes(): Router {
   })
 
   router.get('/monitors/:id', async (req, res) => {
-    const [summary] = await summarise([await ownMonitor(currentUser(res).id, idParam(req))])
+    const [summary] = await summarise([await ownMonitor(currentUser(res).id, idParam(req))], DETAIL_BEATS)
     res.json(summary)
   })
 
