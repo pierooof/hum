@@ -182,3 +182,67 @@ test('every page is accessible and fits the screen @phone', async ({ page, isMob
     await expectAccessible(page)
   }
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`demo: explore, be refused and sign up, in ${colorScheme} @phone`, async ({ page, isMobile }) => {
+    const openMenu = async () => {
+      if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
+    }
+    const refused = page.getByRole('alert').filter({ hasText: 'The demo is read-only' })
+    const dialog = page.getByRole('dialog')
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'View demo' }).click()
+    await expect(page.getByText('You are in the demo')).toBeVisible()
+    await expect(page.getByText('1 site is down')).toBeVisible()
+    await expectAccessible(page)
+
+    await page.getByRole('button', { name: 'Add monitor' }).click()
+    await dialog.getByLabel('Address').fill('https://example.com')
+    await dialog.getByLabel('Name').fill('Mine')
+    await dialog.getByRole('button', { name: 'Add monitor' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('The demo is read-only')
+    await expectAccessible(page)
+    await page.keyboard.press('Escape')
+
+    await page.getByRole('link', { name: 'Payments API' }).click()
+    await expect(page.locator('.recharts-surface').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Check now' }).click()
+    await expect(refused.getByRole('link', { name: 'Create an account' })).toBeVisible()
+    await expectAccessible(page)
+
+    for (const name of ['Incidents', 'Status pages', 'Demo']) {
+      await openMenu()
+      await page.getByRole('navigation').getByRole('link', { name, exact: true }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name === 'Demo' ? 'Account' : name)
+      await expectAccessible(page)
+    }
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(refused).toBeVisible()
+    await page.getByLabel('Language').selectOption('Español')
+    await page.reload()
+    await expect(page.getByText('Estás en la demo')).toBeVisible()
+    await page.getByLabel('Idioma').selectOption('English')
+
+    await page.goto('/s/live_demo')
+    await expect(page.getByText('1 service is down')).toBeVisible()
+    await expectAccessible(page)
+
+    await page.goto('/')
+    await page.getByRole('main').getByRole('link', { name: 'Create an account' }).click()
+    await page.getByLabel('Name').fill('Ada')
+    await page.getByLabel('Email').fill(`${unique()}@example.com`)
+    await page.getByLabel('Password').fill(password)
+    await page.getByRole('button', { name: 'Create account' }).click()
+    await expect(page.getByText('Nothing to watch yet')).toBeVisible()
+    await expect(page.getByText('You are in the demo')).toBeHidden()
+  })
+}
+
+test('demo: signing out returns to the sign-in page', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'View demo' }).click()
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByRole('button', { name: 'View demo' })).toBeVisible()
+})

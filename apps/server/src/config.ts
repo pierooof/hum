@@ -7,6 +7,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().default(3000),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   ALLOW_REGISTRATION: z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),
+  DEMO_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   MAX_USERS: z.coerce.number().int().min(1).default(50),
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),

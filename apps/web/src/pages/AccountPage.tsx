@@ -43,7 +43,7 @@ export default function AccountPage() {
           </Field>
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm font-medium text-soft">{t.common.language}</span>
-            <LanguageSelect className="border border-edge" onChange={(locale) => profile.mutate({ locale })} />
+            <LanguageSelect className="border border-edge" onChange={(locale) => user.demo || profile.mutate({ locale })} />
           </div>
           <FormError error={profile.error} fields={['name']} />
           <div className="flex items-center gap-4">

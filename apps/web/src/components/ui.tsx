@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { Link } from 'react-router'
 import { ApiFailure } from '../lib/api.ts'
 import { useI18n } from '../i18n/index.tsx'
 import { Plate, Strings } from './Strings.tsx'
@@ -18,6 +19,8 @@ export function buttonClass(variant: keyof typeof buttonStyles = 'secondary') {
 export function Button({ variant, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof buttonStyles }) {
   return <button type="button" className={`${buttonClass(variant)} ${className}`} {...props} />
 }
+
+export const linkClass = 'underline decoration-edge underline-offset-4 transition-colors hover:text-ink'
 
 export const inputClass =
   'h-10 w-full rounded-control border border-edge bg-surface px-3 text-base text-ink transition-colors placeholder:text-muted hover:border-ink aria-invalid:border-down'
@@ -57,6 +60,7 @@ export function FormError({ error, fields = [] }: { error: unknown; fields?: str
   return (
     <p role="alert" className="text-sm text-down">
       {t.codes[code] ?? t.codes.UNKNOWN}
+      {code === 'DEMO_READ_ONLY' && <>. <Link to="/register" className={linkClass}>{t.auth.toRegister}</Link></>}
     </p>
   )
 }

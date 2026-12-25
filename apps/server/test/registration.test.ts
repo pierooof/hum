@@ -51,13 +51,13 @@ describe('Turnstile', () => {
 
   it('is off without keys', async () => {
     const base = await start({})
-    expect((await client(base).get('/auth/registration')).body).toEqual({ turnstileSiteKey: null })
+    expect((await client(base).get('/auth/registration')).body).toEqual({ turnstileSiteKey: null, demo: false })
     expect((await fetch(`${base}/health/live`)).headers.get('content-security-policy')).not.toContain('challenges.cloudflare.com')
   })
 
   it('publishes the site key and lets the widget load, never the secret', async () => {
     const base = await start(keys)
-    expect((await client(base).get('/auth/registration')).body).toEqual({ turnstileSiteKey: 'site' })
+    expect((await client(base).get('/auth/registration')).body).toEqual({ turnstileSiteKey: 'site', demo: false })
     const csp = (await fetch(`${base}/health/live`)).headers.get('content-security-policy')
     expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com;")
     expect(csp).toContain('frame-src https://challenges.cloudflare.com')
