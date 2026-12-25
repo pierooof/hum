@@ -5,6 +5,7 @@ import { Prisma } from '../generated/prisma/client.ts'
 import { ApiError, fieldError, notFound } from '../http/errors.ts'
 import { idParam } from '../http/request.ts'
 import { currentUser } from './auth.ts'
+import { DEMO_SLUG, freshDemo } from './demo.ts'
 import { dailyUptime } from './metrics.ts'
 
 const MAX_PAGES = 3
@@ -103,6 +104,7 @@ export function publicStatusRoutes(): Router {
   const router = Router()
 
   router.get('/public/status-pages/:slug', async (req, res) => {
+    if (req.params.slug === DEMO_SLUG && !(await freshDemo())) throw notFound()
     const page = await prisma.statusPage.findFirst({
       where: { slug: req.params.slug, published: true },
       include: { monitors: { orderBy: { position: 'asc' }, include: { monitor: { select: { state: true, enabled: true } } } } },

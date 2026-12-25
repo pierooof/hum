@@ -117,6 +117,7 @@ The demo credentials are at the top of [seed-demo.ts](apps/server/scripts/seed-d
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `ALLOW_REGISTRATION` | `true` | Set to `false` to close sign-ups |
 | `MAX_USERS` | `50` | Accounts allowed in the whole service |
+| `DEMO_ENABLED` | `false` | Set to `true` to offer a public read-only demo on the sign-in page |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | none | Turn on Cloudflare Turnstile for sign-ups. Set both or neither, and limit the widget to your own domain |
 | `WORKER_CONCURRENCY` | `20` | Checks running at the same time |
 | `MAX_MONITORS_PER_USER` | `10` | Quota per account |
@@ -139,6 +140,12 @@ They need the PostgreSQL container, use separate databases and never check sites
 One Docker image runs both processes: `node src/web.ts` (default) and `node src/worker.ts`. Run `npx prisma migrate deploy` before each release.
 
 Rate limits read the visitor's address from `X-Real-IP`, so the proxy in front of `web` must overwrite that header. They live in memory, so run a single `web` replica.
+
+### Public demo
+
+With `DEMO_ENABLED=true` on `web`, the sign-in page offers "View demo", which opens a two-hour session without a password. The server rejects every change made from it.
+
+There is no seed to run. The first visit creates the demo user with invented history, and later visits rebuild that history once it is 10 minutes old. Only the demo user's rows are written, the worker never checks its monitors, and nothing runs without visitors. The demo counts as one account and six monitors in the service limits.
 
 ## Limitations
 

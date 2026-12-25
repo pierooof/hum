@@ -71,8 +71,8 @@ export type StatusPageInput = z.input<typeof statusPageSchema>
 export interface ApiErrorBody {
   error: { code: string; message: string; requestId?: string; fields?: Record<string, string> }
 }
-export interface RegistrationDto { turnstileSiteKey: string | null }
-export interface UserDto { id: string; email: string; name: string; locale: Locale }
+export interface RegistrationDto { turnstileSiteKey: string | null; demo: boolean }
+export interface UserDto { id: string; email: string; name: string; locale: Locale; demo?: true }
 export interface UptimeDto {
   /** Percentage truncated to two decimals, or null without data. */
   uptime: number | null

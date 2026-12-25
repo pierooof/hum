@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Menu, TriangleAlert } from 'lucide-react'
+import { Eye, Menu, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import type { SystemStatusDto, UserDto } from '@hum/shared'
@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/index.tsx'
 import { api, endSession, useMe } from '../lib/api.ts'
 import { Logo } from './status.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
-import { QueryState } from './ui.tsx'
+import { linkClass, QueryState } from './ui.tsx'
 
 const rowClass =
   'flex h-10 items-center rounded-control px-3 text-[15px] text-soft transition-colors hover:bg-raised hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface'
@@ -21,6 +21,16 @@ function WorkerNotice() {
     <p role="status" className="mb-6 flex items-start gap-2.5 rounded-plate bg-surface px-4 py-3 text-sm">
       <TriangleAlert {...icon} className="mt-0.5 shrink-0 text-warn" />
       {t.monitors.workerDown}
+    </p>
+  )
+}
+
+function DemoNotice() {
+  const { t } = useI18n()
+  return (
+    <p className="mb-6 flex items-start gap-2.5 rounded-plate bg-surface px-4 py-3 text-sm">
+      <Eye {...icon} className="mt-0.5 shrink-0 text-soft" />
+      <span>{t.auth.demoNotice} <Link to="/register" className={linkClass}>{t.auth.toRegister}</Link></span>
     </p>
   )
 }
@@ -53,7 +63,8 @@ function TopBar({ user }: { user: UserDto }) {
 export function Shell() {
   const { t, setLocale } = useI18n()
   const me = useMe()
-  const saved = me.data?.locale
+  // Visitors share the demo user, so each one keeps the language of their own browser.
+  const saved = me.data?.demo ? undefined : me.data?.locale
   useEffect(() => {
     if (saved) setLocale(saved)
   }, [saved, setLocale])
@@ -64,7 +75,7 @@ export function Shell() {
       <a href="#main" className="sr-only rounded-control bg-ink px-4 py-2 text-surface focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20">{t.common.skip}</a>
       <TopBar user={me.data!} />
       <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-4 pb-20 outline-none sm:px-6">
-        <WorkerNotice />
+        {me.data?.demo ? <DemoNotice /> : <WorkerNotice />}
         <Outlet />
       </main>
     </QueryState>

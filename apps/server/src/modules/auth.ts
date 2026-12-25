@@ -5,11 +5,13 @@ import { deleteAccountSchema, loginSchema, passwordSchema, profileSchema, regist
 import { config } from '../config.ts'
 import { prisma } from '../db.ts'
 import { Prisma, type User } from '../generated/prisma/client.ts'
-import { ApiError, fieldError } from '../http/errors.ts'
+import { ApiError, fieldError, notFound } from '../http/errors.ts'
 import { log } from '../log.ts'
+import { freshDemo, isDemo } from './demo.ts'
 
 const COOKIE = 'hum_session'
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000
+const DEMO_SESSION_MS = 2 * 60 * 60 * 1000
 // OWASP scrypt profile that needs 32 MB per hash, which fits a small container.
 const SCRYPT = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }
 
@@ -50,12 +52,12 @@ const cookieOptions = {
   path: '/',
 }
 
-async function startSession(res: Response, userId: string) {
+async function startSession(res: Response, userId: string, lasts = SESSION_MS) {
   const token = randomBytes(32).toString('base64url')
   await prisma.session.create({
-    data: { userId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + SESSION_MS) },
+    data: { userId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + lasts) },
   })
-  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS })
+  res.cookie(COOKIE, token, { ...cookieOptions, maxAge: lasts })
 }
 
 export const requireUser: RequestHandler = async (req, res, next) => {
@@ -64,6 +66,12 @@ export const requireUser: RequestHandler = async (req, res, next) => {
     ? await prisma.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } })
     : null
   if (!session || session.expiresAt <= new Date()) throw new ApiError(401, 'UNAUTHENTICATED')
+  if (isDemo(session.user)) {
+    if (!config.DEMO_ENABLED) throw new ApiError(401, 'UNAUTHENTICATED')
+    // Every private route passes through here, so new write endpoints are covered too.
+    if (req.method !== 'GET' && req.method !== 'HEAD') throw new ApiError(403, 'DEMO_READ_ONLY')
+    await freshDemo()
+  }
   res.locals.user = session.user
   res.locals.sessionId = session.id
   next()
@@ -76,6 +84,7 @@ const toDto = (user: User): UserDto => ({
   email: user.email,
   name: user.name,
   locale: user.locale as Locale,
+  ...(isDemo(user) && { demo: true }),
 })
 
 async function confirmPassword(user: User, password: string, field: string) {
@@ -105,7 +114,7 @@ export function authRoutes(limiter: RequestHandler): Router {
   const router = Router()
 
   router.get('/auth/registration', (_req, res) => {
-    const body: RegistrationDto = { turnstileSiteKey: config.TURNSTILE_SITE_KEY || null }
+    const body: RegistrationDto = { turnstileSiteKey: config.TURNSTILE_SITE_KEY || null, demo: config.DEMO_ENABLED }
     res.json(body)
   })
 
@@ -135,6 +144,13 @@ export function authRoutes(limiter: RequestHandler): Router {
     const valid = await verifyPassword(password, user?.passwordHash ?? (await decoyHash))
     if (!user || !valid) throw new ApiError(401, 'INVALID_CREDENTIALS')
     await startSession(res, user.id)
+    res.json(toDto(user))
+  })
+
+  router.post('/auth/demo', limiter, async (_req, res) => {
+    const user = await freshDemo()
+    if (!user) throw notFound()
+    await startSession(res, user.id, DEMO_SESSION_MS)
     res.json(toDto(user))
   })
 

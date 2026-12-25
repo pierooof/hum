@@ -5,9 +5,9 @@ import { Logo } from '../components/status.tsx'
 import { Plate, Strings, type HumString } from '../components/Strings.tsx'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Turnstile } from '../components/Turnstile.tsx'
-import { Button, Field, fieldErrors, FormError, LanguageSelect } from '../components/ui.tsx'
+import { Button, Field, fieldErrors, FormError, LanguageSelect, linkClass } from '../components/ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
-import { api, useMe, useRegistration } from '../lib/api.ts'
+import { api, endSession, useMe, useRegistration } from '../lib/api.ts'
 
 /** Five sites at different speeds and one that stopped answering, as the legend explains. */
 const SAMPLE: HumString[] = [70, 420, null, 140, 900, 230].map((latencyMs) => ({ state: latencyMs === null ? 'DOWN' : 'UP', latencyMs }))
@@ -17,13 +17,20 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const client = useQueryClient()
   const me = useMe()
   const registering = mode === 'register'
-  const siteKey = useRegistration(registering).data?.turnstileSiteKey
+  const options = useRegistration().data
+  const siteKey = options?.turnstileSiteKey
+  const enter = (user: UserDto) => {
+    // A demo visitor who signs up must not see the demo's cached data.
+    if (me.data) endSession()
+    client.setQueryData(['me'], user)
+  }
   const submit = useMutation({
     mutationFn: (data: FormData) => api<UserDto>('POST', `/auth/${mode}`, { ...Object.fromEntries(data), ...(registering && { locale }) }),
-    onSuccess: (user) => client.setQueryData(['me'], user),
+    onSuccess: enter,
   })
+  const demo = useMutation({ mutationFn: () => api<UserDto>('POST', '/auth/demo'), onSuccess: enter })
   const errors = fieldErrors(submit.error)
-  if (me.data) return <Navigate to="/" replace />
+  if (me.data && !(registering && me.data.demo)) return <Navigate to="/" replace />
   const title = registering ? t.auth.registerTitle : t.auth.loginTitle
 
   return (
@@ -65,9 +72,16 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               {registering ? t.auth.register : t.auth.login}
             </Button>
           </form>
+          {!registering && options?.demo && (
+            <div className="mt-3 space-y-2">
+              <Button className="w-full" onClick={() => demo.mutate()} disabled={demo.isPending} aria-describedby="demo-hint">{t.auth.demo}</Button>
+              <p id="demo-hint" className="text-[13px] leading-5 text-muted">{t.auth.demoHint}</p>
+              <FormError error={demo.error} />
+            </div>
+          )}
           {registering && <p className="mt-4 text-[13px] leading-5 text-muted">{t.auth.noRecovery}</p>}
           <p className="mt-8 border-t border-line pt-5">
-            <Link to={registering ? '/login' : '/register'} className="text-soft underline decoration-edge underline-offset-4 transition-colors hover:text-ink">
+            <Link to={registering ? '/login' : '/register'} className={`text-soft ${linkClass}`}>
               {registering ? t.auth.toLogin : t.auth.toRegister}
             </Link>
           </p>

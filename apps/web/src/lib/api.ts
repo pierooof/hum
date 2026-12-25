@@ -54,8 +54,8 @@ export const useMe = () =>
         throw error
       }),
   })
-export const useRegistration = (enabled: boolean) =>
-  useQuery({ queryKey: ['registration'], queryFn: () => api<RegistrationDto>('GET', '/auth/registration'), staleTime: Infinity, enabled })
+export const useRegistration = () =>
+  useQuery({ queryKey: ['registration'], queryFn: () => api<RegistrationDto>('GET', '/auth/registration'), staleTime: Infinity })
 export const useMonitors = () => useQuery({ queryKey: ['monitors'], queryFn: () => api<MonitorSummaryDto[]>('GET', '/monitors'), ...POLL })
 export const useMonitor = (id: string) =>
   useQuery({ queryKey: ['monitors', id], queryFn: () => api<MonitorSummaryDto>('GET', `/monitors/${id}`), ...POLL })

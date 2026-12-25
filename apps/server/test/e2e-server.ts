@@ -1,6 +1,6 @@
 /**
  * Whole product in one process for Playwright: real API, queue, scheduler and checker.
- * Only differences: http://target.test resolves to a local server, and checks run every half second.
+ * Only differences: http://target.test resolves to a local server, and checks run every half second, except for the demo user's invented sites.
  * Never part of the production image (see .dockerignore).
  */
 import { execFileSync } from 'node:child_process'
@@ -45,7 +45,7 @@ await consume({
 })
 
 const loop = async () => {
-  await prisma.monitor.updateMany({ where: { enabled: true }, data: { nextCheckAt: new Date() } })
+  await prisma.monitor.updateMany({ where: { enabled: true, user: { email: { contains: '@' } } }, data: { nextCheckAt: new Date() } })
   await tick(new Date(Date.now() + 1))
   setTimeout(loop, 500)
 }
