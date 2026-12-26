@@ -25,6 +25,8 @@ export async function startQueue(role: 'web' | 'worker'): Promise<void> {
     supervise: worker,
     schedule: worker,
     useListenNotify: worker,
+    // La web solo encola: sin refrescar la caché cada minuto, Railway puede dormirla (Serverless).
+    queueCacheIntervalSeconds: worker ? 60 : 24 * 60 * 60,
   })
   instance.on('error', (error) => log.error('Queue error', { error }))
   await instance.start()
