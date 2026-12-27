@@ -29,6 +29,8 @@ export async function startQueue(role: 'web' | 'worker'): Promise<void> {
     queueCacheIntervalSeconds: worker ? 60 : 24 * 60 * 60,
     // Ni latido de instancia cada 30 s desde la web.
     registerInstance: worker,
+    // Ni sondeo de migraciones en segundo plano cada minuto.
+    bamIntervalSeconds: worker ? 60 : 24 * 60 * 60,
   })
   instance.on('error', (error) => log.error('Queue error', { error }))
   await instance.start()
